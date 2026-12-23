@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>카톡 채용공고 리포트 예시</title>
+<style>
+:root {
+  --bg:#ffffff; --fg:#1d1d1f; --muted:#6e6e73; --line:#e5e5ea; --head:#f5f5f7; --accent:#0a66c2; --hl:#fff4d6;
+  --lv0:#8250df; --lv1:#0a66c2; --lv2:#1a7f37; --lv3:#6e6e73;
+  --st-basic:#6e6e73; --st-hold:#9a6700; --st-applied:#1a7f37; --st-delete:#cf222e; --applied-bg:#eef8f0; --warn:#cf222e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:#141416; --fg:#f2f2f7; --muted:#a1a1a6; --line:#2c2c30; --head:#1f1f23; --accent:#6cb4ff; --hl:#3a3220;
+    --lv0:#b392f0; --lv1:#6cb4ff; --lv2:#4ac26b; --lv3:#a1a1a6;
+    --st-basic:#a1a1a6; --st-hold:#d29922; --st-applied:#4ac26b; --st-delete:#ff7b72; --applied-bg:#15291b; --warn:#ff7b72;
+  }
+}
+* { box-sizing:border-box; }
+body { margin:0; padding:24px 16px 48px; background:var(--bg); color:var(--fg);
+  font:14px/1.55 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; }
+main { max-width:1280px; margin:0 auto; }
+.hero { border-left:6px solid var(--accent); padding:6px 0 6px 18px; margin:0 0 18px; }
+.kicker { color:var(--muted); font-size:13px; font-weight:600; }
+.hero h1 { font-size:30px; line-height:1.25; margin:2px 0 6px; }
+.summary { margin:0; font-size:15px; }
+details.run { margin-top:8px; color:var(--muted); font-size:13px; }
+details.run summary { cursor:pointer; }
+details.run table { margin-top:6px; font-size:12px; }
+.tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin:18px 0 14px; flex-wrap:wrap; }
+.tabs button { border:1px solid transparent; border-bottom:none; background:none; color:var(--muted); padding:8px 14px;
+  font:inherit; font-weight:600; border-radius:8px 8px 0 0; cursor:pointer; }
+.tabs button[aria-selected="true"] { color:var(--fg); border-color:var(--line); background:var(--head); }
+.tabs .n { font-weight:500; margin-left:4px; }
+.toolbar { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 12px; color:var(--muted); }
+.toolbar button { border:1px solid var(--line); background:var(--bg); color:var(--fg); padding:5px 12px;
+  border-radius:999px; font:inherit; cursor:pointer; }
+.toolbar button.on { border-color:var(--accent); color:var(--accent); font-weight:600; }
+.hint { color:var(--muted); font-size:12px; margin-left:auto; }
+h2 { font-size:17px; margin:26px 0 10px; }
+h2 .n { color:var(--muted); font-weight:500; font-size:14px; }
+.tw { overflow-x:auto; border:1px solid var(--line); border-radius:8px; }
+table { border-collapse:collapse; width:100%; }
+th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+th { background:var(--head); font-weight:600; white-space:nowrap; }
+tr:last-child td { border-bottom:0; }
+tr.applied td { background:var(--applied-bg); }
+tr.deleting td { opacity:.5; }
+tr.deleting .name { text-decoration:line-through; }
+td.co { font-weight:600; min-width:90px; }
+td.nw { white-space:nowrap; }
+td.room { color:var(--muted); font-size:12px; min-width:130px; }
+td.when { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.name { font-weight:500; }
+.links { margin-top:2px; font-size:11px; color:var(--muted); word-break:break-all; }
+.links a { color:var(--muted); }
+.links a:hover { color:var(--accent); }
+.sub { color:var(--muted); font-size:11px; margin-top:2px; }
+.sub.warn { color:var(--warn); }
+.lv { display:inline-block; padding:1px 8px; border:1px solid currentColor; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap; }
+.lv0 { color:var(--lv0); } .lv1 { color:var(--lv1); } .lv2 { color:var(--lv2); } .lv3 { color:var(--lv3); }
+.new { display:inline-block; margin-left:6px; padding:0 6px; border-radius:4px; background:var(--accent); color:var(--bg);
+  font-size:10px; font-weight:700; vertical-align:2px; }
+select.status { font:inherit; font-size:13px; font-weight:600; padding:3px 6px; border-radius:6px; border:1px solid currentColor;
+  background:var(--bg); cursor:pointer; }
+select.s0 { color:var(--st-basic); } select.s1 { color:var(--st-hold); } select.s2 { color:var(--st-applied); } select.s3 { color:var(--st-delete); }
+a { color:var(--accent); text-decoration:none; }
+a:hover { text-decoration:underline; }
+details.cat summary { cursor:pointer; list-style:none; }
+details.cat summary::-webkit-details-marker { display:none; }
+details.cat summary h2::after { content:" ▸"; color:var(--muted); }
+details.cat[open] summary h2::after { content:" ▾"; }
+.empty { padding:24px; border:1px dashed var(--line); border-radius:8px; color:var(--muted); }
+.notes { margin:6px 0 0; padding-left:18px; }
+.error { padding:16px; border:1px solid var(--st-delete); border-radius:8px; color:var(--st-delete); }
+.example { margin:10px 0 0; padding:6px 12px; border-radius:6px; background:var(--hl); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <div class="kicker">카톡 채용공고 리포트</div>
+  <h1 id="title">불러오는 중…</h1>
+  <p class="summary" id="summary"></p>
+  <p class="example" id="example" hidden></p>
+  <details class="run" id="run" hidden><summary>마지막 스크랩 자세히</summary><div id="runBody"></div></details>
+</header>
+<nav class="tabs" role="tablist" id="tabs"></nav>
+<section id="sheet"></section>
+</main>
+<script>window.KJD_EXAMPLE = {"jobs": [{"id": "je1f6b18fb8", "posted_name": "오토스테이 · 오토스테이 성수점 매니저 (경력 무관)", "company": "오토스테이", "title": "오토스테이 성수점 매니저", "career": "경력 무관", "career_level": "경력 무관", "employment": "", "deadline": "", "location": "", "category": "비개발", "min_years": 0, "links": [{"url": "https://groupby.kr/o/golf/14414", "room": "공고방 A", "posted_at": "2026-12-22 09:00", "posted_name": "오토스테이 · 오토스테이 성수점 매니저 (경력 무관)"}], "first_posted_at": "2026-12-22 09:00", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "jd01af3b0e5", "posted_name": "오토스테이 · 오토스테이 수서점 매니저 (경력 무관)", "company": "오토스테이", "title": "오토스테이 수서점 매니저", "career": "경력 무관", "career_level": "경력 무관", "employment": "", "deadline": "", "location": "", "category": "비개발", "min_years": 0, "links": [{"url": "https://groupby.kr/o/golf/14413", "room": "공고방 A", "posted_at": "2026-12-22 09:00", "posted_name": "오토스테이 · 오토스테이 수서점 매니저 (경력 무관)"}], "first_posted_at": "2026-12-22 09:00", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j09a0be455b", "posted_name": "타인에이아이 · CX 매니저 (경력 2~6년)", "company": "타인에이아이", "title": "CX 매니저", "career": "경력 2~6년", "career_level": "경력", "employment": "", "deadline": "", "location": "", "category": "비개발", "min_years": 2, "links": [{"url": "https://groupby.kr/o/golf/14412", "room": "공고방 A", "posted_at": "2026-12-22 09:00", "posted_name": "타인에이아이 · CX 매니저 (경력 2~6년)"}], "first_posted_at": "2026-12-22 09:00", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "jc03f081509", "posted_name": "인팩｜’26년 12월 그룹 수시채용(신입)", "company": "인팩", "title": "’26년 12월 그룹 수시채용(신입)", "career": "신입", "career_level": "신입", "employment": "", "deadline": "~26.1.3", "location": "", "category": "비개발", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/436140", "room": "공고방 A", "posted_at": "2026-12-22 10:56", "posted_name": "인팩｜’26년 12월 그룹 수시채용(신입)"}, {"url": "https://cafe.naver.com/workhub/39803", "room": "공고방 C", "posted_at": "2026-12-22 12:02", "posted_name": "[채용공고] [신입 및 경력]~26.1.3 / 인팩｜’26년 12월 그룹 수시채용(신입)"}, {"url": "https://inthiswork.com/archives/436140", "room": "공고방 D", "posted_at": "2026-12-22 12:50", "posted_name": "인팩｜’26년 12월 그룹 수시채용(신입)"}, {"url": "https://cafe.naver.com/workhub/39803", "room": "공고방 D", "posted_at": "2026-12-22 12:50", "posted_name": "[채용공고] [신입 및 경력]~26.1.3 / 인팩｜’26년 12월 그룹 수시채용(신입)"}], "first_posted_at": "2026-12-22 10:56", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j814bec2b5f", "posted_name": "NAVER CLOUD｜실시간 음성 대화 모델 기술 연구 (체험형 인턴)", "company": "NAVER CLOUD", "title": "실시간 음성 대화 모델 기술 연구", "career": "", "career_level": "인턴", "employment": "체험형 인턴", "deadline": "", "location": "", "category": "데이터·AI", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/435971", "room": "공고방 A", "posted_at": "2026-12-22 19:32", "posted_name": "NAVER CLOUD｜실시간 음성 대화 모델 기술 연구 (체험형 인턴)"}], "first_posted_at": "2026-12-22 19:32", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "ja18bdaec07", "posted_name": "NAVER CLOUD｜음성·언어처리 AI 기술 연구 (체험형 인턴)", "company": "NAVER CLOUD", "title": "음성·언어처리 AI 기술 연구", "career": "", "career_level": "인턴", "employment": "체험형 인턴", "deadline": "", "location": "", "category": "데이터·AI", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/435973", "room": "공고방 A", "posted_at": "2026-12-22 19:32", "posted_name": "NAVER CLOUD｜음성·언어처리 AI 기술 연구 (체험형 인턴)"}], "first_posted_at": "2026-12-22 19:32", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "jea8b26468d", "posted_name": "NAVER CLOUD｜AX·Cloud 프로젝트 운영 혁신 (체험형 인턴)", "company": "NAVER CLOUD", "title": "AX·Cloud 프로젝트 운영 혁신", "career": "", "career_level": "인턴", "employment": "체험형 인턴", "deadline": "", "location": "", "category": "비개발", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/435975", "room": "공고방 A", "posted_at": "2026-12-22 19:32", "posted_name": "NAVER CLOUD｜AX·Cloud 프로젝트 운영 혁신 (체험형 인턴)"}], "first_posted_at": "2026-12-22 19:32", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j7df498e56e", "posted_name": "잇솔루션 · AI 에이전트 엔지니어 (정규직 · 계약직 협의) (경력 무관)", "company": "잇솔루션", "title": "AI 에이전트 엔지니어", "career": "경력 무관", "career_level": "경력 무관", "employment": "정규직 · 계약직 협의", "deadline": "", "location": "", "category": "데이터·AI", "min_years": 0, "links": [{"url": "https://groupby.kr/o/golf/14290", "room": "공고방 A", "posted_at": "2026-12-23 09:00", "posted_name": "잇솔루션 · AI 에이전트 엔지니어 (정규직 · 계약직 협의) (경력 무관)"}], "first_posted_at": "2026-12-23 09:00", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j3fa3297561", "posted_name": "수집(SOOJIB) · [AI Native][집중채용] AI Specialist(사내 업무 자동화) (경력)", "company": "수집(SOOJIB)", "title": "[AI Native][집중채용] AI Specialist(사내 업무 자동화)", "career": "경력", "career_level": "경력", "employment": "", "deadline": "", "location": "", "category": "데이터·AI", "min_years": 0, "links": [{"url": "https://groupby.kr/o/golf/10934", "room": "공고방 A", "posted_at": "2026-12-23 09:00", "posted_name": "수집(SOOJIB) · [AI Native][집중채용] AI Specialist(사내 업무 자동화) (경력)"}], "first_posted_at": "2026-12-23 09:00", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j06afc0c3cd", "posted_name": "프리더스 (Freeders Corp.) · [큐닷] 기술로 매출을 설계할 개발자, Sales Developer (경력 무관)", "company": "프리더스 (Freeders Corp.)", "title": "[큐닷] 기술로 매출을 설계할 개발자, Sales Developer", "career": "경력 무관", "career_level": "경력 무관", "employment": "", "deadline": "", "location": "", "category": "비개발", "min_years": 0, "links": [{"url": "https://groupby.kr/o/golf/14237", "room": "공고방 A", "posted_at": "2026-12-23 09:00", "posted_name": "프리더스 (Freeders Corp.) · [큐닷] 기술로 매출을 설계할 개발자, Sales Developer (경력 무관)"}], "first_posted_at": "2026-12-23 09:00", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "jdd491b09c5", "posted_name": "케이뱅크 서비스 개발 및 운영 담당자 (경력 3년 이상, 서울 중구 근무)", "company": "케이뱅크", "title": "서비스 개발 및 운영 담당자", "career": "경력 3년 이상", "career_level": "경력", "employment": "", "deadline": "~27.01.06", "location": "서울 중구", "category": "백엔드", "min_years": 3, "links": [{"url": "https://kbank.recruiter.co.kr/career/jobs/138091", "room": "공고방 A", "posted_at": "2026-12-23 18:13", "posted_name": "케이뱅크 서비스 개발 및 운영 담당자 (경력 3년 이상, 서울 중구 근무)"}, {"url": "https://cafe.naver.com/workhub/39824", "room": "공고방 C", "posted_at": "2026-12-23 18:02", "posted_name": "[채용공고] [경력] ~27.01.06 / 케이뱅크 - 서비스 개발 및 운영 담당자"}, {"url": "https://cafe.naver.com/workhub/39824", "room": "공고방 D", "posted_at": "2026-12-23 18:09", "posted_name": "[채용공고] [경력] ~27.01.06 / 케이뱅크 - 서비스 개발 및 운영 담당자"}], "first_posted_at": "2026-12-23 18:02", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j4cae9386d6", "posted_name": "케이뱅크 BaaS 플랫폼/계정계 수신 개발 및 운영 담당자 (경력 3년 이상, 서울 중구 근무)", "company": "케이뱅크", "title": "BaaS 플랫폼/계정계 수신 개발 및 운영 담당자", "career": "경력 3년 이상", "career_level": "경력", "employment": "", "deadline": "~27.01.06", "location": "서울 중구", "category": "백엔드", "min_years": 3, "links": [{"url": "https://kbank.recruiter.co.kr/career/jobs/137919", "room": "공고방 A", "posted_at": "2026-12-23 18:13", "posted_name": "케이뱅크 BaaS 플랫폼/계정계 수신 개발 및 운영 담당자 (경력 3년 이상, 서울 중구 근무)"}, {"url": "https://cafe.naver.com/workhub/39832", "room": "공고방 C", "posted_at": "2026-12-23 22:02", "posted_name": "[채용공고] [경력] ~27.01.06 / 케이뱅크 - BaaS 플랫폼/계정계 수신 개발 및 운영 담당자"}, {"url": "https://cafe.naver.com/workhub/39832", "room": "공고방 D", "posted_at": "2026-12-23 22:18", "posted_name": "[채용공고] [경력] ~27.01.06 / 케이뱅크 - BaaS 플랫폼/계정계 수신 개발 및 운영 담당자"}], "first_posted_at": "2026-12-23 18:13", "added_at": "2026-12-23 22:20", "status": "보류", "status_changed_at": "2026-12-23 22:39", "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "jcac93df2e5", "posted_name": "케이뱅크 SRE 엔지니어 (경력 3년 이상, 서울 중구 근무)", "company": "케이뱅크", "title": "SRE 엔지니어", "career": "경력 3년 이상", "career_level": "경력", "employment": "", "deadline": "~27.01.06", "location": "서울 중구", "category": "인프라·DevOps·SRE", "min_years": 3, "links": [{"url": "https://kbank.recruiter.co.kr/career/jobs/138089", "room": "공고방 A", "posted_at": "2026-12-23 18:13", "posted_name": "케이뱅크 SRE 엔지니어 (경력 3년 이상, 서울 중구 근무)"}, {"url": "https://cafe.naver.com/workhub/39825", "room": "공고방 C", "posted_at": "2026-12-23 18:02", "posted_name": "[채용공고] [경력] ~27.01.06 / 케이뱅크 - SRE 엔지니어"}, {"url": "https://cafe.naver.com/workhub/39825", "room": "공고방 D", "posted_at": "2026-12-23 18:09", "posted_name": "[채용공고] [경력] ~27.01.06 / 케이뱅크 - SRE 엔지니어"}], "first_posted_at": "2026-12-23 18:02", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "jc59381eef8", "posted_name": "케이뱅크 채널계 법인여신 사전 업무 개발자 (경력 4~10년, 서울 중구 근무)", "company": "케이뱅크", "title": "채널계 법인여신 사전 업무 개발자", "career": "경력 4~10년", "career_level": "경력", "employment": "", "deadline": "", "location": "서울 중구", "category": "백엔드", "min_years": 4, "links": [{"url": "https://kbank.recruiter.co.kr/career/jobs/138085", "room": "공고방 A", "posted_at": "2026-12-23 18:13", "posted_name": "케이뱅크 채널계 법인여신 사전 업무 개발자 (경력 4~10년, 서울 중구 근무)"}], "first_posted_at": "2026-12-23 18:13", "added_at": "2026-12-23 22:20", "status": "삭제 예정", "status_changed_at": "2026-12-23 22:39", "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j5ddb99668f", "posted_name": "에프앤가이드｜[AI팀] 신입/인턴 채용 – AI팀 AX 엔지니어 담당자 모집", "company": "에프앤가이드", "title": "[AI팀] 신입/인턴 채용 – AI팀 AX 엔지니어 담당자 모집", "career": "신입/인턴", "career_level": "신입", "employment": "", "deadline": "", "location": "", "category": "데이터·AI", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/436557", "room": "공고방 A", "posted_at": "2026-12-23 18:15", "posted_name": "에프앤가이드｜[AI팀] 신입/인턴 채용 – AI팀 AX 엔지니어 담당자 모집"}, {"url": "https://inthiswork.com/archives/436557", "room": "공고방 D", "posted_at": "2026-12-23 18:19", "posted_name": "에프앤가이드｜[AI팀] 신입/인턴 채용 – AI팀 AX 엔지니어 담당자 모집"}], "first_posted_at": "2026-12-23 18:15", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j7b492c3f53", "posted_name": "에프앤가이드｜[IS팀] 신입 채용", "company": "에프앤가이드", "title": "[IS팀] 신입 채용", "career": "신입", "career_level": "신입", "employment": "", "deadline": "", "location": "", "category": "기타 개발", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/436553", "room": "공고방 A", "posted_at": "2026-12-23 18:15", "posted_name": "에프앤가이드｜[IS팀] 신입 채용"}, {"url": "https://inthiswork.com/archives/436553", "room": "공고방 D", "posted_at": "2026-12-23 18:19", "posted_name": "에프앤가이드｜[IS팀] 신입 채용"}], "first_posted_at": "2026-12-23 18:15", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "jc650082b0f", "posted_name": "LINE Investment Technologies System Trading Engineer (경기 성남시 분당구 근무)", "company": "LINE Investment Technologies", "title": "System Trading Engineer", "career": "신입 및 경력", "career_level": "신입", "employment": "", "deadline": "~99.12.31", "location": "경기 성남시 분당구", "category": "백엔드", "min_years": 0, "links": [{"url": "https://careers.linecorp.com/ko/jobs/3206/", "room": "공고방 A", "posted_at": "2026-12-23 18:22", "posted_name": "LINE Investment Technologies System Trading Engineer (경기 성남시 분당구 근무)"}, {"url": "https://cafe.naver.com/workhub/39827", "room": "공고방 C", "posted_at": "2026-12-23 18:02", "posted_name": "[채용공고] [신입 및 경력] ~99.12.31 / LINE Investment Technologies - System Trading Engineer"}, {"url": "https://cafe.naver.com/workhub/39827", "room": "공고방 D", "posted_at": "2026-12-23 18:09", "posted_name": "[채용공고] [신입 및 경력] ~99.12.31 / LINE Investment Technologies - System Trading Engineer"}], "first_posted_at": "2026-12-23 18:02", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j3695c154b8", "posted_name": "라인페이 태국 Backend Software Engineer (경력 4~12년, 경기 성남시 분당구 근무)", "company": "라인페이 태국", "title": "Backend Software Engineer", "career": "경력 4~12년", "career_level": "경력", "employment": "", "deadline": "", "location": "경기 성남시 분당구", "category": "백엔드", "min_years": 4, "links": [{"url": "https://careers.linecorp.com/ko/jobs/2430/", "room": "공고방 A", "posted_at": "2026-12-23 18:22", "posted_name": "라인페이 태국 Backend Software Engineer (경력 4~12년, 경기 성남시 분당구 근무)"}], "first_posted_at": "2026-12-23 18:22", "added_at": "2026-12-23 22:20", "status": "보류", "status_changed_at": "2026-12-23 22:39", "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j5882590396", "posted_name": "[카카오뱅크]데이터센터팀 정규직 전환형 인턴 | 신입, 1~10년차", "company": "카카오뱅크", "title": "데이터센터팀 정규직 전환형 인턴", "career": "신입, 1~10년차", "career_level": "신입", "employment": "정규직 전환형 인턴", "deadline": "", "location": "", "category": "인프라·DevOps·SRE", "min_years": 0, "links": [{"url": "https://zighang.link/aRprQ", "room": "공고방 B", "posted_at": "2026-12-22 23:25", "posted_name": "[카카오뱅크]데이터센터팀 정규직 전환형 인턴 | 신입, 1~10년차"}], "first_posted_at": "2026-12-22 23:25", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "jf10a18e501", "posted_name": "[카카오뱅크]어플리케이션 보안 담당자 (DevSecOps) (계약직) | 신입, 1~10년차", "company": "카카오뱅크", "title": "어플리케이션 보안 담당자 (DevSecOps)", "career": "신입, 1~10년차", "career_level": "신입", "employment": "계약직", "deadline": "", "location": "", "category": "보안", "min_years": 0, "links": [{"url": "https://zighang.link/39GOm", "room": "공고방 B", "posted_at": "2026-12-22 23:25", "posted_name": "[카카오뱅크]어플리케이션 보안 담당자 (DevSecOps) (계약직) | 신입, 1~10년차"}], "first_posted_at": "2026-12-22 23:25", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "jc5947ce94e", "posted_name": "[카카오엔터테인먼트]보안기술 인프라 보안 담당자 채용 | 7~10년차", "company": "카카오엔터테인먼트", "title": "보안기술 인프라 보안 담당자 채용", "career": "7~10년차", "career_level": "경력", "employment": "", "deadline": "", "location": "", "category": "보안", "min_years": 7, "links": [{"url": "https://zighang.link/7IDyb", "room": "공고방 B", "posted_at": "2026-12-22 23:25", "posted_name": "[카카오엔터테인먼트]보안기술 인프라 보안 담당자 채용 | 7~10년차"}, {"url": "https://zighang.link/lkTQp", "room": "공고방 B", "posted_at": "2026-12-22 23:25", "posted_name": "[카카오엔터테인먼트]보안기술 인프라 보안 담당자 | 7~10년차"}, {"url": "https://zighang.link/9LRIe", "room": "공고방 B", "posted_at": "2026-12-23 21:47", "posted_name": "[카카오엔터테인먼트]보안기술 인프라 보안 담당자 | 7~10년차"}], "first_posted_at": "2026-12-22 23:25", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j0fcfea73b7", "posted_name": "[카카오뱅크][채용 Boost] 플랫폼 엔지니어 - 공용 플랫폼 | 3~10년차", "company": "카카오뱅크", "title": "[채용 Boost] 플랫폼 엔지니어 - 공용 플랫폼", "career": "3~10년차", "career_level": "경력", "employment": "", "deadline": "", "location": "", "category": "인프라·DevOps·SRE", "min_years": 3, "links": [{"url": "https://zighang.link/4OhNg", "room": "공고방 B", "posted_at": "2026-12-22 23:25", "posted_name": "[카카오뱅크][채용 Boost] 플랫폼 엔지니어 - 공용 플랫폼 | 3~10년차"}], "first_posted_at": "2026-12-22 23:25", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "jf2397c662b", "posted_name": "[카카오엔터테인먼트]보안기술 취약점 점검 담당자 채용 | 5~10년차", "company": "카카오엔터테인먼트", "title": "보안기술 취약점 점검 담당자 채용", "career": "5~10년차", "career_level": "경력", "employment": "", "deadline": "", "location": "", "category": "보안", "min_years": 5, "links": [{"url": "https://zighang.link/aaaZg", "room": "공고방 B", "posted_at": "2026-12-22 23:25", "posted_name": "[카카오엔터테인먼트]보안기술 취약점 점검 담당자 채용 | 5~10년차"}, {"url": "https://zighang.link/3oVFc", "room": "공고방 B", "posted_at": "2026-12-22 23:25", "posted_name": "[카카오엔터테인먼트]보안기술 취약점 점검 담당자 | 5~10년차"}, {"url": "https://zighang.link/1TLlu", "room": "공고방 B", "posted_at": "2026-12-23 21:47", "posted_name": "[카카오엔터테인먼트]보안기술 취약점 점검 담당자 | 5~10년차"}], "first_posted_at": "2026-12-22 23:25", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j5a5503c8eb", "posted_name": "[카카오뱅크]보안 이상행위 모니터링 담당자 | 3~10년차", "company": "카카오뱅크", "title": "보안 이상행위 모니터링 담당자", "career": "3~10년차", "career_level": "경력", "employment": "", "deadline": "", "location": "", "category": "보안", "min_years": 3, "links": [{"url": "https://zighang.link/6wY7d", "room": "공고방 B", "posted_at": "2026-12-22 23:25", "posted_name": "[카카오뱅크]보안 이상행위 모니터링 담당자 | 3~10년차"}], "first_posted_at": "2026-12-22 23:25", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "jd5c62d38fd", "posted_name": "[토스뱅크]Finance Data System Developer | 신입, 1~10년차", "company": "토스뱅크", "title": "Finance Data System Developer", "career": "신입, 1~10년차", "career_level": "신입", "employment": "", "deadline": "", "location": "", "category": "백엔드", "min_years": 0, "links": [{"url": "https://zighang.link/7lD1G", "room": "공고방 B", "posted_at": "2026-12-23 21:47", "posted_name": "[토스뱅크]Finance Data System Developer | 신입, 1~10년차"}], "first_posted_at": "2026-12-23 21:47", "added_at": "2026-12-23 22:20", "status": "지원 완료", "status_changed_at": "2026-12-23 22:39", "applied_at": "2026-12-23 22:39", "removed_at": null, "removed_reason": null}, {"id": "ja1184389a3", "posted_name": "[쿠팡][쿠팡] 보안 관제 및 리스크 운영 매니저 (정규직/스케줄 근무) | 신입, 1~10년차", "company": "쿠팡", "title": "보안 관제 및 리스크 운영 매니저 (정규직/스케줄 근무)", "career": "신입, 1~10년차", "career_level": "신입", "employment": "정규직", "deadline": "", "location": "", "category": "보안", "min_years": 0, "links": [{"url": "https://zighang.link/3pU25", "room": "공고방 B", "posted_at": "2026-12-23 21:47", "posted_name": "[쿠팡][쿠팡] 보안 관제 및 리스크 운영 매니저 (정규직/스케줄 근무) | 신입, 1~10년차"}], "first_posted_at": "2026-12-23 21:47", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "jecf9925bf3", "posted_name": "[카카오모빌리티][공동체] 카카오모빌리티 물류 & 에이전트 개발실 백엔드 개발자 | 3~10년차", "company": "카카오모빌리티", "title": "[공동체] 카카오모빌리티 물류 & 에이전트 개발실 백엔드 개발자", "career": "3~10년차", "career_level": "경력", "employment": "", "deadline": "", "location": "", "category": "백엔드", "min_years": 3, "links": [{"url": "https://zighang.link/k5toi", "room": "공고방 B", "posted_at": "2026-12-23 21:47", "posted_name": "[카카오모빌리티][공동체] 카카오모빌리티 물류 & 에이전트 개발실 백엔드 개발자 | 3~10년차"}], "first_posted_at": "2026-12-23 21:47", "added_at": "2026-12-23 22:20", "status": "지원 완료", "status_changed_at": "2026-12-23 22:39", "applied_at": "2026-12-23 22:39", "removed_at": null, "removed_reason": null}, {"id": "j8c766f74d4", "posted_name": "[채용공고] [경력] ~27.01.28 / SK - 제조 AI/DATA 분야 (Data Hub 개발 PL) 영입", "company": "SK", "title": "제조 AI/DATA 분야 (Data Hub 개발 PL) 영입", "career": "경력", "career_level": "경력", "employment": "", "deadline": "~27.01.28", "location": "", "category": "데이터·AI", "min_years": 0, "links": [{"url": "https://cafe.naver.com/workhub/39801", "room": "공고방 C", "posted_at": "2026-12-22 12:02", "posted_name": "[채용공고] [경력] ~27.01.28 / SK - 제조 AI/DATA 분야 (Data Hub 개발 PL) 영입"}, {"url": "https://cafe.naver.com/workhub/39801", "room": "공고방 D", "posted_at": "2026-12-22 12:50", "posted_name": "[채용공고] [경력] ~27.01.28 / SK - 제조 AI/DATA 분야 (Data Hub 개발 PL) 영입"}], "first_posted_at": "2026-12-22 12:02", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j31820b35c8", "posted_name": "[채용공고] [경력] ~27.01.28 / SK - [SK inc.(AX)] 반도체 영역 중심 제조 MIS(경영정보시스템)/SHE 영역 DT 프로젝트 전문가", "company": "SK", "title": "[SK inc.(AX)] 반도체 영역 중심 제조 MIS(경영정보시스템)/SHE 영역 DT 프로젝트 전문가", "career": "경력", "career_level": "경력", "employment": "", "deadline": "~27.01.28", "location": "", "category": "기타 개발", "min_years": 0, "links": [{"url": "https://cafe.naver.com/workhub/39809", "room": "공고방 C", "posted_at": "2026-12-22 18:01", "posted_name": "[채용공고] [경력] ~27.01.28 / SK - [SK inc.(AX)] 반도체 영역 중심 제조 MIS(경영정보시스템)/SHE 영역 DT 프로젝트 전문가"}, {"url": "https://cafe.naver.com/workhub/39809", "room": "공고방 D", "posted_at": "2026-12-22 18:11", "posted_name": "[채용공고] [경력] ~27.01.28 / SK - [SK inc.(AX)] 반도체 영역 중심 제조 MIS(경영정보시스템)/SHE 영역 DT 프로젝트 전문가"}], "first_posted_at": "2026-12-22 18:01", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j4e5d76d1b3", "posted_name": "[채용공고] [인턴] ~27.01.03 / 삼성의료재단 - 2027년 강북삼성병원 신입직원 모집 (행정부문 지역우수인재)", "company": "삼성의료재단", "title": "2027년 강북삼성병원 신입직원 모집 (행정부문 지역우수인재)", "career": "인턴", "career_level": "인턴", "employment": "인턴", "deadline": "~27.01.03", "location": "", "category": "비개발", "min_years": 0, "links": [{"url": "https://cafe.naver.com/workhub/39813", "room": "공고방 C", "posted_at": "2026-12-22 22:01", "posted_name": "[채용공고] [인턴] ~27.01.03 / 삼성의료재단 - 2027년 강북삼성병원 신입직원 모집 (행정부문 지역우수인재)"}, {"url": "https://cafe.naver.com/workhub/39813", "room": "공고방 D", "posted_at": "2026-12-22 22:04", "posted_name": "[채용공고] [인턴] ~27.01.03 / 삼성의료재단 - 2027년 강북삼성병원 신입직원 모집 (행정부문 지역우수인재)"}], "first_posted_at": "2026-12-22 22:01", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "jc2ec25c744", "posted_name": "[채용공고] [신입 및 경력] ~27.01.03 / 삼성의료재단 - 2027년 강북삼성병원 신입직원 모집 (행정 부문)", "company": "삼성의료재단", "title": "2027년 강북삼성병원 신입직원 모집 (행정 부문)", "career": "신입 및 경력", "career_level": "신입", "employment": "", "deadline": "~27.01.03", "location": "", "category": "비개발", "min_years": 0, "links": [{"url": "https://cafe.naver.com/workhub/39812", "room": "공고방 C", "posted_at": "2026-12-22 22:01", "posted_name": "[채용공고] [신입 및 경력] ~27.01.03 / 삼성의료재단 - 2027년 강북삼성병원 신입직원 모집 (행정 부문)"}, {"url": "https://cafe.naver.com/workhub/39812", "room": "공고방 D", "posted_at": "2026-12-22 22:04", "posted_name": "[채용공고] [신입 및 경력] ~27.01.03 / 삼성의료재단 - 2027년 강북삼성병원 신입직원 모집 (행정 부문)"}], "first_posted_at": "2026-12-22 22:01", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j3e75a2e67c", "posted_name": "[채용공고] [신입 및 경력] ~27.01.03 / 삼성의료재단 - 2027년 강북삼성병원 신입직원 모집 (IT부문)", "company": "삼성의료재단", "title": "2027년 강북삼성병원 신입직원 모집 (IT부문)", "career": "신입 및 경력", "career_level": "신입", "employment": "", "deadline": "~27.01.03", "location": "", "category": "기타 개발", "min_years": 0, "links": [{"url": "https://cafe.naver.com/workhub/39811", "room": "공고방 C", "posted_at": "2026-12-22 22:01", "posted_name": "[채용공고] [신입 및 경력] ~27.01.03 / 삼성의료재단 - 2027년 강북삼성병원 신입직원 모집 (IT부문)"}, {"url": "https://cafe.naver.com/workhub/39811", "room": "공고방 D", "posted_at": "2026-12-22 22:04", "posted_name": "[채용공고] [신입 및 경력] ~27.01.03 / 삼성의료재단 - 2027년 강북삼성병원 신입직원 모집 (IT부문)"}], "first_posted_at": "2026-12-22 22:01", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j7cc4d60166", "posted_name": "[채용공고] [경력] ~상시 / SAP - SAP HANA Cloud - Senior Performance Engineer", "company": "SAP", "title": "SAP HANA Cloud - Senior Performance Engineer", "career": "경력", "career_level": "경력", "employment": "", "deadline": "~상시", "location": "", "category": "백엔드", "min_years": 0, "links": [{"url": "https://cafe.naver.com/workhub/39828", "room": "공고방 C", "posted_at": "2026-12-23 18:02", "posted_name": "[채용공고] [경력] ~상시 / SAP - SAP HANA Cloud - Senior Performance Engineer"}, {"url": "https://cafe.naver.com/workhub/39828", "room": "공고방 D", "posted_at": "2026-12-23 18:09", "posted_name": "[채용공고] [경력] ~상시 / SAP - SAP HANA Cloud - Senior Performance Engineer"}], "first_posted_at": "2026-12-23 18:02", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j234622f60d", "posted_name": "[채용공고] [경력] ~상시 / 아마존 - Cloud Support Engineer - Networking Services", "company": "아마존", "title": "Cloud Support Engineer - Networking Services", "career": "경력", "career_level": "경력", "employment": "", "deadline": "~상시", "location": "", "category": "인프라·DevOps·SRE", "min_years": 0, "links": [{"url": "https://cafe.naver.com/workhub/39823", "room": "공고방 C", "posted_at": "2026-12-23 18:02", "posted_name": "[채용공고] [경력] ~상시 / 아마존 - Cloud Support Engineer - Networking Services"}, {"url": "https://cafe.naver.com/workhub/39823", "room": "공고방 D", "posted_at": "2026-12-23 18:09", "posted_name": "[채용공고] [경력] ~상시 / 아마존 - Cloud Support Engineer - Networking Services"}], "first_posted_at": "2026-12-23 18:02", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j9a3089d398", "posted_name": "[채용공고] [경력] ~27.01.01 / LGCNS - [LG CNS] MS Active Directory 아키텍트 모집 (경력)", "company": "LGCNS", "title": "[LG CNS] MS Active Directory 아키텍트 모집 (경력)", "career": "경력", "career_level": "경력", "employment": "", "deadline": "~27.01.01", "location": "", "category": "인프라·DevOps·SRE", "min_years": 0, "links": [{"url": "https://cafe.naver.com/workhub/39831", "room": "공고방 C", "posted_at": "2026-12-23 22:02", "posted_name": "[채용공고] [경력] ~27.01.01 / LGCNS - [LG CNS] MS Active Directory 아키텍트 모집 (경력)"}, {"url": "https://cafe.naver.com/workhub/39831", "room": "공고방 D", "posted_at": "2026-12-23 22:18", "posted_name": "[채용공고] [경력] ~27.01.01 / LGCNS - [LG CNS] MS Active Directory 아키텍트 모집 (경력)"}], "first_posted_at": "2026-12-23 22:02", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "jcd957a7926", "posted_name": "[채용공고] [인턴] ~상시 / 지멘스 - Enterprise Computing Intern: Strategic Student Program", "company": "지멘스", "title": "Enterprise Computing Intern: Strategic Student Program", "career": "인턴", "career_level": "인턴", "employment": "인턴", "deadline": "~상시", "location": "", "category": "기타 개발", "min_years": 0, "links": [{"url": "https://cafe.naver.com/workhub/39830", "room": "공고방 C", "posted_at": "2026-12-23 22:02", "posted_name": "[채용공고] [인턴] ~상시 / 지멘스 - Enterprise Computing Intern: Strategic Student Program"}, {"url": "https://inthiswork.com/archives/436590", "room": "공고방 D", "posted_at": "2026-12-23 20:53", "posted_name": "Siemens Industry Software｜Enterprise Computing Intern: Strategic Student Program"}, {"url": "https://cafe.naver.com/workhub/39830", "room": "공고방 D", "posted_at": "2026-12-23 22:18", "posted_name": "[채용공고] [인턴] ~상시 / 지멘스 - Enterprise Computing Intern: Strategic Student Program"}], "first_posted_at": "2026-12-23 20:53", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j7c1bc2381f", "posted_name": "디웨일｜AI 엔지니어 (로컬 LLM 파인튜닝 및 추론 최적화) (경력 무관)", "company": "디웨일", "title": "AI 엔지니어 (로컬 LLM 파인튜닝 및 추론 최적화)", "career": "경력 무관", "career_level": "경력 무관", "employment": "", "deadline": "", "location": "", "category": "데이터·AI", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/436109", "room": "공고방 D", "posted_at": "2026-12-22 09:19", "posted_name": "디웨일｜AI 엔지니어 (로컬 LLM 파인튜닝 및 추론 최적화) (경력 무관)"}], "first_posted_at": "2026-12-22 09:19", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j1ce531b2a7", "posted_name": "디웨일｜[신입] B2B 세일즈 컨설턴트 (Account Executive)", "company": "디웨일", "title": "[신입] B2B 세일즈 컨설턴트 (Account Executive)", "career": "신입", "career_level": "신입", "employment": "", "deadline": "", "location": "", "category": "비개발", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/421227", "room": "공고방 D", "posted_at": "2026-12-22 09:19", "posted_name": "디웨일｜[신입] B2B 세일즈 컨설턴트 (Account Executive)"}], "first_posted_at": "2026-12-22 09:19", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j76c391e987", "posted_name": "디웨일｜[인턴/채용형] B2B 세일즈컨설턴트 및 사업개발", "company": "디웨일", "title": "[인턴/채용형] B2B 세일즈컨설턴트 및 사업개발", "career": "", "career_level": "인턴", "employment": "인턴/채용형", "deadline": "", "location": "", "category": "비개발", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/421230", "room": "공고방 D", "posted_at": "2026-12-22 09:19", "posted_name": "디웨일｜[인턴/채용형] B2B 세일즈컨설턴트 및 사업개발"}], "first_posted_at": "2026-12-22 09:19", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j9f39415a6b", "posted_name": "주식회사 달파｜Evaluation Researcher (경력 무관)", "company": "주식회사 달파", "title": "Evaluation Researcher", "career": "경력 무관", "career_level": "경력 무관", "employment": "", "deadline": "", "location": "", "category": "데이터·AI", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/436114", "room": "공고방 D", "posted_at": "2026-12-22 09:19", "posted_name": "주식회사 달파｜Evaluation Researcher (경력 무관)"}], "first_posted_at": "2026-12-22 09:19", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j041ffceb14", "posted_name": "주식회사 달파｜Recruiting Manager (Research & Growth) (경력 무관)", "company": "주식회사 달파", "title": "Recruiting Manager (Research & Growth)", "career": "경력 무관", "career_level": "경력 무관", "employment": "", "deadline": "", "location": "", "category": "비개발", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/436118", "room": "공고방 D", "posted_at": "2026-12-22 09:19", "posted_name": "주식회사 달파｜Recruiting Manager (Research & Growth) (경력 무관)"}], "first_posted_at": "2026-12-22 09:19", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j69c1fd3c67", "posted_name": "주식회사 달파｜Recruiting Manager (AX) (경력 무관)", "company": "주식회사 달파", "title": "Recruiting Manager (AX)", "career": "경력 무관", "career_level": "경력 무관", "employment": "", "deadline": "", "location": "", "category": "비개발", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/423637", "room": "공고방 D", "posted_at": "2026-12-22 09:19", "posted_name": "주식회사 달파｜Recruiting Manager (AX) (경력 무관)"}], "first_posted_at": "2026-12-22 09:19", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "je3d7e2768a", "posted_name": "2027년 한국남동발전(주) 신입사원 채용", "company": "한국남동발전(주)", "title": "2027년 신입사원 채용", "career": "신입", "career_level": "신입", "employment": "", "deadline": "", "location": "", "category": "비개발", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/436232", "room": "공고방 D", "posted_at": "2026-12-22 18:12", "posted_name": "2027년 한국남동발전(주) 신입사원 채용"}], "first_posted_at": "2026-12-22 18:12", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "je56417f0be", "posted_name": "경보제약｜2026년 12월 2차 신입/경력 수시채용(12.22~1.3)", "company": "경보제약", "title": "2026년 12월 2차 신입/경력 수시채용", "career": "신입/경력", "career_level": "신입", "employment": "", "deadline": "12.22~1.3", "location": "", "category": "비개발", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/436248", "room": "공고방 D", "posted_at": "2026-12-22 18:36", "posted_name": "경보제약｜2026년 12월 2차 신입/경력 수시채용(12.22~1.3)"}], "first_posted_at": "2026-12-22 18:36", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "jfe9329bb0b", "posted_name": "신한투자증권｜대학생 체험형 인턴사원 공개채용_AI솔루션부", "company": "신한투자증권", "title": "대학생 체험형 인턴사원 공개채용_AI솔루션부", "career": "", "career_level": "인턴", "employment": "체험형 인턴", "deadline": "", "location": "", "category": "데이터·AI", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/436274", "room": "공고방 D", "posted_at": "2026-12-22 19:04", "posted_name": "신한투자증권｜대학생 체험형 인턴사원 공개채용_AI솔루션부"}], "first_posted_at": "2026-12-22 19:04", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "jecb8cd8254", "posted_name": "주택도시보증공사｜2027년 상반기 체험형 청년인턴 채용", "company": "주택도시보증공사", "title": "2027년 상반기 체험형 청년인턴 채용", "career": "", "career_level": "인턴", "employment": "체험형 인턴", "deadline": "", "location": "", "category": "비개발", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/436292", "room": "공고방 D", "posted_at": "2026-12-22 19:56", "posted_name": "주택도시보증공사｜2027년 상반기 체험형 청년인턴 채용"}], "first_posted_at": "2026-12-22 19:56", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "jfc39d95ea1", "posted_name": "과학기술인공제회｜2027년 신입직원 채용", "company": "과학기술인공제회", "title": "2027년 신입직원 채용", "career": "신입", "career_level": "신입", "employment": "", "deadline": "", "location": "", "category": "비개발", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/436450", "room": "공고방 D", "posted_at": "2026-12-23 14:20", "posted_name": "과학기술인공제회｜2027년 신입직원 채용"}], "first_posted_at": "2026-12-23 14:20", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j483eaac934", "posted_name": "한국정보인증｜[채용전제형 인턴] 웹 서비스 개발 부문(~12/28,09:00)", "company": "한국정보인증", "title": "[채용전제형 인턴] 웹 서비스 개발 부문", "career": "", "career_level": "인턴", "employment": "채용전제형 인턴", "deadline": "~12/28,09:00", "location": "", "category": "풀스택", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/436486", "room": "공고방 D", "posted_at": "2026-12-23 15:48", "posted_name": "한국정보인증｜[채용전제형 인턴] 웹 서비스 개발 부문(~12/28,09:00)"}], "first_posted_at": "2026-12-23 15:48", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j9d427a94c3", "posted_name": "한국정보인증｜[채용전제형 인턴] 서비스 기획 부문(~12/28,09:00)", "company": "한국정보인증", "title": "[채용전제형 인턴] 서비스 기획 부문", "career": "", "career_level": "인턴", "employment": "채용전제형 인턴", "deadline": "~12/28,09:00", "location": "", "category": "비개발", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/436481", "room": "공고방 D", "posted_at": "2026-12-23 15:48", "posted_name": "한국정보인증｜[채용전제형 인턴] 서비스 기획 부문(~12/28,09:00)"}], "first_posted_at": "2026-12-23 15:48", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "ja4ef788499", "posted_name": "Cisco｜FY27 Technical Sales Intern (Korea)", "company": "Cisco", "title": "FY27 Technical Sales Intern (Korea)", "career": "", "career_level": "인턴", "employment": "인턴", "deadline": "", "location": "", "category": "비개발", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/436464", "room": "공고방 D", "posted_at": "2026-12-23 15:48", "posted_name": "Cisco｜FY27 Technical Sales Intern (Korea)"}], "first_posted_at": "2026-12-23 15:48", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j4eb9345f55", "posted_name": "Cisco｜FY27 Sales Intern (Korea)", "company": "Cisco", "title": "FY27 Sales Intern (Korea)", "career": "", "career_level": "인턴", "employment": "인턴", "deadline": "", "location": "", "category": "비개발", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/436466", "room": "공고방 D", "posted_at": "2026-12-23 15:48", "posted_name": "Cisco｜FY27 Sales Intern (Korea)"}], "first_posted_at": "2026-12-23 15:48", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "je17720dfdc", "posted_name": "에프앤가이드｜[컨설팅2실] 신입 채용", "company": "에프앤가이드", "title": "[컨설팅2실] 신입 채용", "career": "신입", "career_level": "신입", "employment": "", "deadline": "", "location": "", "category": "비개발", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/436562", "room": "공고방 D", "posted_at": "2026-12-23 18:19", "posted_name": "에프앤가이드｜[컨설팅2실] 신입 채용"}], "first_posted_at": "2026-12-23 18:19", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "j6b367f1aa0", "posted_name": "에프앤가이드｜[인덱스개발팀] 신입 채용", "company": "에프앤가이드", "title": "[인덱스개발팀] 신입 채용", "career": "신입", "career_level": "신입", "employment": "", "deadline": "", "location": "", "category": "기타 개발", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/436559", "room": "공고방 D", "posted_at": "2026-12-23 18:19", "posted_name": "에프앤가이드｜[인덱스개발팀] 신입 채용"}], "first_posted_at": "2026-12-23 18:19", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}, {"id": "ja250c4bf61", "posted_name": "Siemens｜Project Manager (Security & Communication Systems)", "company": "Siemens", "title": "Project Manager (Security & Communication Systems)", "career": "", "career_level": "경력 무관", "employment": "", "deadline": "", "location": "", "category": "비개발", "min_years": 0, "links": [{"url": "https://inthiswork.com/archives/436592", "room": "공고방 D", "posted_at": "2026-12-23 20:53", "posted_name": "Siemens｜Project Manager (Security & Communication Systems)"}], "first_posted_at": "2026-12-23 20:53", "added_at": "2026-12-23 22:20", "status": "기본", "status_changed_at": null, "applied_at": null, "removed_at": null, "removed_reason": null}], "last_run": {"at": "2026-12-23 22:20", "rooms": [{"room": "공고방 A", "ok": true, "error": null, "since": "2026-12-23 22:38", "read_at": "2026-12-23 22:39", "new_msgs": 0, "new_jobs": 0}, {"room": "공고방 B", "ok": true, "error": null, "since": "2026-12-23 22:30", "read_at": "2026-12-23 22:40", "new_msgs": 0, "new_jobs": 0}, {"room": "공고방 C", "ok": true, "error": null, "since": "2026-12-23 22:30", "read_at": "2026-12-23 22:40", "new_msgs": 0, "new_jobs": 0}, {"room": "공고방 D", "ok": true, "error": null, "since": "2026-12-23 22:30", "read_at": "2026-12-23 22:40", "new_msgs": 0, "new_jobs": 0}], "added": 54, "merged": 0, "dropped": 0, "removed": 0, "notes": [], "cost": 0.0}, "statuses": ["기본", "보류", "지원 완료", "삭제 예정"], "expire_days": 21, "now": "2026-12-23 22:39"};</script>
+<script>
+"use strict";
+const LEVELS = ["인턴", "신입", "경력 무관", "경력"];
+const CATEGORIES = ["백엔드", "프론트엔드", "풀스택", "모바일", "데이터·AI", "인프라·DevOps·SRE", "보안", "QA·테스트", "기타 개발", "비개발"];
+const TABS = [
+  { id: "main", label: "전체 공고" },
+  { id: "category", label: "직군·연차별" },
+  { id: "applied", label: "지원한 공고" },
+];
+const SORTS = [
+  { id: "posted", label: "게시일자", first: "desc", desc: "최신순", asc: "오래된순" },
+  { id: "company", label: "회사 이름", first: "asc", asc: "가→하", desc: "하→가" },
+  { id: "career", label: "연차", first: "asc", asc: "인턴→경력", desc: "경력→인턴" },
+];
+const WEEKDAYS = "일월화수목금토";
+// tools/build_example.py 가 데이터를 넣어 만든 예시 HTML 이면 서버 없이 그 데이터로 그리고, 상태 변경은 저장하지 않는다
+const EXAMPLE = window.KJD_EXAMPLE || null;
+let jobs = [], lastRun = null, statuses = [], expireDays = 21;
+let tab = location.hash.slice(1) || load("kjd-tab", "main");
+let sort = load("kjd-sort", { key: "posted", dir: "desc" });
+
+function load(key, fallback) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+}
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+}
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? u : ""; }
+function parseStamp(s) { const [d, t] = s.split(" "); const [y, m, dd] = d.split("-").map(Number); const [hh, mm] = (t || "00:00").split(":").map(Number); return new Date(y, m - 1, dd, hh, mm); }
+function shortStamp(s) { if (!s) return ""; const [d, t] = s.split(" "); return `${d.slice(5).replace("-", "/")} ${t || ""}`.trim(); }
+function longDate(s) { const d = parseStamp(s); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEKDAYS[d.getDay()]}) ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; }
+function shortUrl(u) { const t = u.replace(/^https?:\/\/(www\.)?/, ""); return t.length > 48 ? t.slice(0, 47) + "…" : t; }
+
+function careerLabel(j) {
+  if (j.career_level !== "경력") return j.career_level;
+  return j.min_years ? `경력 ${j.min_years}년+` : "경력 (연차 미기재)";
+}
+// 연차가 안 적힌 경력 공고는 몇 년을 요구하는지 알 수 없어 경력 공고 중 맨 뒤에 둔다
+function careerRank(j) { return [LEVELS.indexOf(j.career_level), j.career_level === "경력" ? (j.min_years || 99) : 0]; }
+function byPostedDesc(a, b) { return b.first_posted_at.localeCompare(a.first_posted_at); }
+function byCareer(a, b) { const x = careerRank(a), y = careerRank(b); return x[0] - y[0] || x[1] - y[1]; }
+function daysLeft(j) {
+  const expiry = parseStamp(j.first_posted_at).getTime() + expireDays * 86400000;
+  const now = EXAMPLE ? parseStamp(EXAMPLE.now).getTime() : Date.now();
+  return Math.ceil((expiry - now) / 86400000);
+}
+
+const listed = () => jobs.filter(j => !j.removed_at);
+const applied = () => jobs.filter(j => j.status === "지원 완료");
+
+function sorted(list) {
+  const sign = sort.dir === "asc" ? 1 : -1;
+  const cmp = {
+    posted: (a, b) => sign * a.first_posted_at.localeCompare(b.first_posted_at),
+    company: (a, b) => sign * a.company.localeCompare(b.company, "ko") || byPostedDesc(a, b),
+    career: (a, b) => sign * byCareer(a, b) || byPostedDesc(a, b),
+  }[sort.key];
+  return [...list].sort(cmp);
+}
+
+function statusSelect(j) {
+  const idx = statuses.indexOf(j.status);
+  return `<select class="status s${idx}" data-id="${esc(j.id)}" aria-label="상태">` +
+    statuses.map(s => `<option${s === j.status ? " selected" : ""}>${esc(s)}</option>`).join("") + "</select>";
+}
+
+function row(j, extra) {
+  const lv = LEVELS.indexOf(j.career_level);
+  const label = careerLabel(j);
+  const raw = j.career && j.career !== label ? `<div class="sub">${esc(j.career)}</div>` : "";
+  const first = j.links.find(l => safeUrl(l.url));
+  const name = esc(j.posted_name || j.title || "(이름 없음)");
+  const nameHtml = first ? `<a class="name" href="${esc(first.url)}" target="_blank" rel="noopener">${name}</a>` : `<span class="name">${name}</span>`;
+  const isNew = lastRun && j.added_at === lastRun.at ? '<span class="new">NEW</span>' : "";
+  const uniqueLinks = [...new Map(j.links.filter(l => safeUrl(l.url)).map(l => [l.url, l])).values()];
+  const links = uniqueLinks
+    .map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.room)} · ${esc(l.posted_name || "")}">${esc(shortUrl(l.url))}</a>`)
+    .join(" · ");
+  const rooms = [...new Set(j.links.map(l => l.room))].map(esc).join("<br>");
+  let when = `<div>${esc(shortStamp(j.first_posted_at))}</div>`;
+  if (j.status === "삭제 예정") when += '<div class="sub warn">다음 스크랩 때 지워짐</div>';
+  else if (!j.removed_at) {
+    const left = daysLeft(j);
+    when += `<div class="sub${left <= 3 ? " warn" : ""}">${left > 0 ? `${left}일 뒤 내려감` : "다음 스크랩 때 내려감"}</div>`;
+  }
+  const cls = j.status === "지원 완료" ? "applied" : j.status === "삭제 예정" ? "deleting" : "";
+  return `<tr class="${cls}">` +
+    `<td class="nw">${statusSelect(j)}</td>` +
+    (extra ? extra(j) : "") +
+    `<td class="nw"><span class="lv lv${lv}">${esc(label)}</span>${raw}</td>` +
+    `<td class="co">${esc(j.company)}</td>` +
+    `<td>${nameHtml}${isNew}${links ? `<div class="links">${links}</div>` : ""}</td>` +
+    `<td class="nw">${esc(j.employment)}</td>` +
+    `<td class="nw">${esc(j.deadline)}</td>` +
+    `<td class="nw">${esc(j.location)}</td>` +
+    `<td class="room">${rooms}</td>` +
+    `<td class="when">${when}</td></tr>`;
+}
+
+function table(list, extraHead, extra) {
+  if (!list.length) return '<p class="empty">해당하는 공고가 없습니다.</p>';
+  return '<div class="tw"><table><thead><tr><th>상태</th>' + (extraHead || "") +
+    "<th>연차</th><th>회사</th><th>공고 이름 (올린 그대로)</th><th>형태</th><th>마감</th><th>근무지</th><th>올라온 방</th><th>게시 일시</th></tr></thead><tbody>" +
+    list.map(j => row(j, extra)).join("") + "</tbody></table></div>";
+}
+
+function renderMain() {
+  const buttons = SORTS.map(s => {
+    const on = sort.key === s.id;
+    return `<button data-sort="${s.id}" class="${on ? "on" : ""}">${s.label}${on ? ` · ${s[sort.dir]}` : ""}</button>`;
+  }).join("");
+  return `<div class="toolbar">정렬 ${buttons}<span class="hint">연차순: 인턴 → 신입 → 경력 무관 → 경력 N년 · 같은 버튼을 다시 누르면 반대로</span></div>` +
+    table(sorted(listed()));
+}
+
+function renderCategory() {
+  const groups = {};
+  for (const j of listed()) (groups[j.category] ||= []).push(j);
+  const order = CATEGORIES.filter(c => groups[c]).concat(Object.keys(groups).filter(c => !CATEGORIES.includes(c)));
+  if (!order.length) return '<p class="empty">목록에 공고가 없습니다.</p>';
+  return '<div class="toolbar">직군별로 묶고, 묶음 안에서는 연차순(인턴 → 신입 → 경력 무관 → 경력 N년), 같은 연차는 최신순</div>' +
+    order.map(c => {
+      const list = groups[c].sort((a, b) => byCareer(a, b) || byPostedDesc(a, b));
+      const head = `<h2>${esc(c)} <span class="n">${list.length}</span></h2>`;
+      return c === "비개발"
+        ? `<details class="cat"><summary>${head}</summary>${table(list)}</details>`
+        : `<section>${head}${table(list)}</section>`;
+    }).join("");
+}
+
+function renderApplied() {
+  const list = applied().sort((a, b) => (b.applied_at || "").localeCompare(a.applied_at || ""));
+  const extraHead = "<th>지원일</th><th>전체 목록</th>";
+  const extra = j => `<td class="when">${esc(shortStamp(j.applied_at))}</td>` +
+    `<td class="nw">${j.removed_at ? `<span class="sub">내려감 (${esc(j.removed_reason || "")})</span>` : "있음"}</td>`;
+  return '<div class="toolbar">상태를 「지원 완료」로 바꾼 공고를 계속 보관합니다. 게시 3주가 지나 전체 목록에서 내려가도 여기에는 남습니다.</div>' +
+    table(list, extraHead, extra);
+}
+
+function render() {
+  const counts = { main: listed().length, category: listed().length, applied: applied().length };
+  document.getElementById("tabs").innerHTML = TABS.map(t =>
+    `<button role="tab" data-tab="${t.id}" aria-selected="${t.id === tab}">${t.label}<span class="n">${counts[t.id]}</span></button>`).join("");
+  document.getElementById("sheet").innerHTML = { main: renderMain, category: renderCategory, applied: renderApplied }[tab]();
+}
+
+function renderHeader() {
+  document.getElementById("title").textContent = lastRun ? `${longDate(lastRun.at)} 기준` : "아직 스크랩 전";
+  if (!lastRun) return;
+  const parts = [`목록 <b>${listed().length}건</b>`, `이번 스크랩에서 추가 ${lastRun.added}건`];
+  if (lastRun.merged) parts.push(`다른 방 같은 공고 병합 ${lastRun.merged}건`);
+  if (lastRun.removed) parts.push(`목록에서 내림 ${lastRun.removed}건`);
+  document.getElementById("summary").innerHTML = parts.join(" · ");
+  const rooms = lastRun.rooms.map(r => `<tr><td>${esc(r.room)}</td><td>${esc(shortStamp(r.since))} ~ ${esc(shortStamp(r.read_at || ""))}</td>` +
+    `<td>${r.new_msgs}</td><td>${r.new_jobs}</td><td>${r.ok ? "정상" : "실패 — " + esc(r.error || "")}</td></tr>`).join("");
+  const notes = lastRun.notes.length ? `<ul class="notes">${lastRun.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : "";
+  document.getElementById("runBody").innerHTML =
+    `<div class="tw"><table><thead><tr><th>방</th><th>읽은 범위</th><th>새 메시지</th><th>새 공고</th><th>상태</th></tr></thead><tbody>${rooms}</tbody></table></div>${notes}`;
+  document.getElementById("run").hidden = false;
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("button[data-tab]");
+  if (t) { tab = t.dataset.tab; save("kjd-tab", tab); history.replaceState(null, "", "#" + tab); render(); return; }
+  const s = e.target.closest("button[data-sort]");
+  if (s) {
+    const key = s.dataset.sort;
+    const first = SORTS.find(x => x.id === key).first;
+    sort = sort.key === key ? { key, dir: sort.dir === "desc" ? "asc" : "desc" } : { key, dir: first };
+    save("kjd-sort", sort); render();
+  }
+});
+
+document.addEventListener("change", async e => {
+  const sel = e.target.closest("select.status");
+  if (!sel) return;
+  const job = jobs.find(j => j.id === sel.dataset.id);
+  if (EXAMPLE) {
+    job.status = sel.value;
+    job.applied_at = sel.value === "지원 완료" ? (job.applied_at || EXAMPLE.now) : null;
+    render();
+    return;
+  }
+  const before = job.status;
+  try {
+    const res = await fetch(`/api/jobs/${encodeURIComponent(job.id)}/status`, {
+      method: "POST", headers: { "Content-Type": "application/json", "X-KJD": "1" },
+      body: JSON.stringify({ status: sel.value }),
+    });
+    if (!res.ok) throw new Error(res.status);
+    Object.assign(job, await res.json());
+  } catch (err) {
+    job.status = before;
+    alert("상태를 저장하지 못했습니다. 서버가 켜져 있는지 확인하세요.");
+  }
+  render();
+});
+
+async function init() {
+  try {
+    const data = EXAMPLE || await (await fetch("/api/data", { cache: "no-store" })).json();
+    jobs = data.jobs; lastRun = data.last_run; statuses = data.statuses; expireDays = data.expire_days;
+    if (!TABS.some(t => t.id === tab)) tab = "main";
+    if (!SORTS.some(s => s.id === sort.key)) sort = { key: "posted", dir: "desc" };
+    if (EXAMPLE) {
+      const note = document.getElementById("example");
+      note.textContent = "예시 화면입니다. 실제로 스크랩한 공고로 만들었고 채팅방 이름은 가렸습니다. 정렬·시트 전환은 되지만 상태를 바꿔도 저장되지 않습니다.";
+      note.hidden = false;
+    }
+    renderHeader(); render();
+  } catch (err) {
+    document.getElementById("title").textContent = "불러오지 못했습니다";
+    document.getElementById("sheet").innerHTML = '<p class="error">서버에 연결할 수 없습니다. 설치 폴더에서 <code>./install.sh load</code> 를 실행하세요.</p>';
+  }
+}
+init();
+</script>
+</body>
+</html>

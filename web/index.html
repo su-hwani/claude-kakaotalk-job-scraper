@@ -74,6 +74,7 @@ details.cat[open] summary h2::after { content:" ▾"; }
 .empty { padding:24px; border:1px dashed var(--line); border-radius:8px; color:var(--muted); }
 .notes { margin:6px 0 0; padding-left:18px; }
 .error { padding:16px; border:1px solid var(--st-delete); border-radius:8px; color:var(--st-delete); }
+.example { margin:10px 0 0; padding:6px 12px; border-radius:6px; background:var(--hl); font-size:13px; }
 </style>
 </head>
 <body>
@@ -82,6 +83,7 @@ details.cat[open] summary h2::after { content:" ▾"; }
   <div class="kicker">카톡 채용공고 리포트</div>
   <h1 id="title">불러오는 중…</h1>
   <p class="summary" id="summary"></p>
+  <p class="example" id="example" hidden></p>
   <details class="run" id="run" hidden><summary>마지막 스크랩 자세히</summary><div id="runBody"></div></details>
 </header>
 <nav class="tabs" role="tablist" id="tabs"></nav>
@@ -102,6 +104,8 @@ const SORTS = [
   { id: "career", label: "연차", first: "asc", asc: "인턴→경력", desc: "경력→인턴" },
 ];
 const WEEKDAYS = "일월화수목금토";
+// tools/build_example.py 가 데이터를 넣어 만든 예시 HTML 이면 서버 없이 그 데이터로 그리고, 상태 변경은 저장하지 않는다
+const EXAMPLE = window.KJD_EXAMPLE || null;
 let jobs = [], lastRun = null, statuses = [], expireDays = 21;
 let tab = location.hash.slice(1) || load("kjd-tab", "main");
 let sort = load("kjd-sort", { key: "posted", dir: "desc" });
@@ -131,7 +135,8 @@ function byPostedDesc(a, b) { return b.first_posted_at.localeCompare(a.first_pos
 function byCareer(a, b) { const x = careerRank(a), y = careerRank(b); return x[0] - y[0] || x[1] - y[1]; }
 function daysLeft(j) {
   const expiry = parseStamp(j.first_posted_at).getTime() + expireDays * 86400000;
-  return Math.ceil((expiry - Date.now()) / 86400000);
+  const now = EXAMPLE ? parseStamp(EXAMPLE.now).getTime() : Date.now();
+  return Math.ceil((expiry - now) / 86400000);
 }
 
 const listed = () => jobs.filter(j => !j.removed_at);
@@ -264,6 +269,12 @@ document.addEventListener("change", async e => {
   const sel = e.target.closest("select.status");
   if (!sel) return;
   const job = jobs.find(j => j.id === sel.dataset.id);
+  if (EXAMPLE) {
+    job.status = sel.value;
+    job.applied_at = sel.value === "지원 완료" ? (job.applied_at || EXAMPLE.now) : null;
+    render();
+    return;
+  }
   const before = job.status;
   try {
     const res = await fetch(`/api/jobs/${encodeURIComponent(job.id)}/status`, {
@@ -281,11 +292,15 @@ document.addEventListener("change", async e => {
 
 async function init() {
   try {
-    const res = await fetch("/api/data", { cache: "no-store" });
-    const data = await res.json();
+    const data = EXAMPLE || await (await fetch("/api/data", { cache: "no-store" })).json();
     jobs = data.jobs; lastRun = data.last_run; statuses = data.statuses; expireDays = data.expire_days;
     if (!TABS.some(t => t.id === tab)) tab = "main";
     if (!SORTS.some(s => s.id === sort.key)) sort = { key: "posted", dir: "desc" };
+    if (EXAMPLE) {
+      const note = document.getElementById("example");
+      note.textContent = "예시 화면입니다. 실제로 스크랩한 공고로 만들었고 채팅방 이름은 가렸습니다. 정렬·시트 전환은 되지만 상태를 바꿔도 저장되지 않습니다.";
+      note.hidden = false;
+    }
     renderHeader(); render();
   } catch (err) {
     document.getElementById("title").textContent = "불러오지 못했습니다";

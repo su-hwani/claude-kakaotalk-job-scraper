@@ -16,6 +16,12 @@ Claude Code 에게 「지금 스크랩해줘」「새 공고 뭐 있어」「이
 
 브라우저에서 `http://127.0.0.1:8765/` 로 엽니다(이 Mac 안에서만 열립니다). 시트 세 개로 되어 있습니다.
 
+![리포트 예시 — 전체 공고 시트](docs/images/example-main.png)
+
+**예시 화면**: [docs/example-report.html](docs/example-report.html)
+- 실제로 스크랩한 공고로 만들었고, 채팅방 이름은 「공고방 A~D」로 가렸습니다. 상태 몇 개는 기능을 보여 주려고 넣은 예시입니다
+- GitHub 에서는 코드로 보입니다. 파일을 내려받아(Raw → 다른 이름으로 저장) 브라우저로 열면 정렬과 시트 전환을 직접 해 볼 수 있습니다
+
 | 시트 | 내용 |
 |---|---|
 | 전체 공고 | 목록에 있는 공고 전부. **게시일자**(최신순)·**회사 이름**(가→하)·**연차**(인턴 → 신입 → 경력 무관 → 경력 N년) 버튼으로 정렬합니다. 같은 버튼을 다시 누르면 반대로 정렬됩니다 |
@@ -40,6 +46,8 @@ Claude Code 에게 「지금 스크랩해줘」「새 공고 뭐 있어」「이
 | 삭제 예정 | 다음 스크랩 때 목록에서 지웁니다 |
 
 게시된 지 **3주**가 지난 공고도 다음 스크랩 때 목록에서 내려갑니다. 지원 완료 공고는 「지원한 공고」 시트에 남습니다.
+
+![리포트 예시 — 지원한 공고 시트](docs/images/example-applied.png)
 
 ### 그 밖의 결과물
 
@@ -217,6 +225,8 @@ cd ~/kakaotalk-job-scraper
 
 ```bash
 /usr/bin/python3 -m unittest discover -s tests
+# 내 데이터로 서버 없이 열리는 예시 화면 만들기 (채팅방 이름은 가림, --demo 는 예시 상태 몇 건을 넣음)
+/usr/bin/python3 tools/build_example.py state/store.json docs/example-report.html --demo
 ```
 
 | 파일 | 역할 |
@@ -231,5 +241,6 @@ cd ~/kakaotalk-job-scraper
 | `server.py` · `web/index.html` | 리포트 화면 |
 | `kjd.py` | 대화 중에 쓰는 명령줄 도구 |
 | `settings.py` · `launchd.py` | 설정 읽기, launchd 설정 파일 만들기 |
+| `tools/build_example.py` | 저장소 데이터로 예시 화면(`docs/example-report.html`) 만들기 |
 | `.claude/skills/kakaotalk-job-scraper-setup/` | 설치를 진행하는 Claude 스킬 (이 폴더에서 Claude Code 를 열면 쓰임) |
 | `skills/kakaotalk-job-scraper/` | 평소에 쓰는 Claude 스킬 (`./install.sh install-skill` 이 설치) |
