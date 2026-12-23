@@ -1,0 +1,8 @@
+{
+  "rooms": [],
+  "output_dir": "~/Downloads/카톡 채용공고",
+  "claude_path": "",
+  "model": "sonnet",
+  "port": 8765,
+  "daily_time": "08:00"
+}

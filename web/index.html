@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>카톡 채용공고</title>
+<style>
+:root {
+  --bg:#ffffff; --fg:#1d1d1f; --muted:#6e6e73; --line:#e5e5ea; --head:#f5f5f7; --accent:#0a66c2; --hl:#fff4d6;
+  --lv0:#8250df; --lv1:#0a66c2; --lv2:#1a7f37; --lv3:#6e6e73;
+  --st-basic:#6e6e73; --st-hold:#9a6700; --st-applied:#1a7f37; --st-delete:#cf222e; --applied-bg:#eef8f0; --warn:#cf222e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:#141416; --fg:#f2f2f7; --muted:#a1a1a6; --line:#2c2c30; --head:#1f1f23; --accent:#6cb4ff; --hl:#3a3220;
+    --lv0:#b392f0; --lv1:#6cb4ff; --lv2:#4ac26b; --lv3:#a1a1a6;
+    --st-basic:#a1a1a6; --st-hold:#d29922; --st-applied:#4ac26b; --st-delete:#ff7b72; --applied-bg:#15291b; --warn:#ff7b72;
+  }
+}
+* { box-sizing:border-box; }
+body { margin:0; padding:24px 16px 48px; background:var(--bg); color:var(--fg);
+  font:14px/1.55 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; }
+main { max-width:1280px; margin:0 auto; }
+.hero { border-left:6px solid var(--accent); padding:6px 0 6px 18px; margin:0 0 18px; }
+.kicker { color:var(--muted); font-size:13px; font-weight:600; }
+.hero h1 { font-size:30px; line-height:1.25; margin:2px 0 6px; }
+.summary { margin:0; font-size:15px; }
+details.run { margin-top:8px; color:var(--muted); font-size:13px; }
+details.run summary { cursor:pointer; }
+details.run table { margin-top:6px; font-size:12px; }
+.tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin:18px 0 14px; flex-wrap:wrap; }
+.tabs button { border:1px solid transparent; border-bottom:none; background:none; color:var(--muted); padding:8px 14px;
+  font:inherit; font-weight:600; border-radius:8px 8px 0 0; cursor:pointer; }
+.tabs button[aria-selected="true"] { color:var(--fg); border-color:var(--line); background:var(--head); }
+.tabs .n { font-weight:500; margin-left:4px; }
+.toolbar { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 12px; color:var(--muted); }
+.toolbar button { border:1px solid var(--line); background:var(--bg); color:var(--fg); padding:5px 12px;
+  border-radius:999px; font:inherit; cursor:pointer; }
+.toolbar button.on { border-color:var(--accent); color:var(--accent); font-weight:600; }
+.hint { color:var(--muted); font-size:12px; margin-left:auto; }
+h2 { font-size:17px; margin:26px 0 10px; }
+h2 .n { color:var(--muted); font-weight:500; font-size:14px; }
+.tw { overflow-x:auto; border:1px solid var(--line); border-radius:8px; }
+table { border-collapse:collapse; width:100%; }
+th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+th { background:var(--head); font-weight:600; white-space:nowrap; }
+tr:last-child td { border-bottom:0; }
+tr.applied td { background:var(--applied-bg); }
+tr.deleting td { opacity:.5; }
+tr.deleting .name { text-decoration:line-through; }
+td.co { font-weight:600; min-width:90px; }
+td.nw { white-space:nowrap; }
+td.room { color:var(--muted); font-size:12px; min-width:130px; }
+td.when { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.name { font-weight:500; }
+.links { margin-top:2px; font-size:11px; color:var(--muted); word-break:break-all; }
+.links a { color:var(--muted); }
+.links a:hover { color:var(--accent); }
+.sub { color:var(--muted); font-size:11px; margin-top:2px; }
+.sub.warn { color:var(--warn); }
+.lv { display:inline-block; padding:1px 8px; border:1px solid currentColor; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap; }
+.lv0 { color:var(--lv0); } .lv1 { color:var(--lv1); } .lv2 { color:var(--lv2); } .lv3 { color:var(--lv3); }
+.new { display:inline-block; margin-left:6px; padding:0 6px; border-radius:4px; background:var(--accent); color:var(--bg);
+  font-size:10px; font-weight:700; vertical-align:2px; }
+select.status { font:inherit; font-size:13px; font-weight:600; padding:3px 6px; border-radius:6px; border:1px solid currentColor;
+  background:var(--bg); cursor:pointer; }
+select.s0 { color:var(--st-basic); } select.s1 { color:var(--st-hold); } select.s2 { color:var(--st-applied); } select.s3 { color:var(--st-delete); }
+a { color:var(--accent); text-decoration:none; }
+a:hover { text-decoration:underline; }
+details.cat summary { cursor:pointer; list-style:none; }
+details.cat summary::-webkit-details-marker { display:none; }
+details.cat summary h2::after { content:" ▸"; color:var(--muted); }
+details.cat[open] summary h2::after { content:" ▾"; }
+.empty { padding:24px; border:1px dashed var(--line); border-radius:8px; color:var(--muted); }
+.notes { margin:6px 0 0; padding-left:18px; }
+.error { padding:16px; border:1px solid var(--st-delete); border-radius:8px; color:var(--st-delete); }
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <div class="kicker">카톡 채용공고 리포트</div>
+  <h1 id="title">불러오는 중…</h1>
+  <p class="summary" id="summary"></p>
+  <details class="run" id="run" hidden><summary>마지막 스크랩 자세히</summary><div id="runBody"></div></details>
+</header>
+<nav class="tabs" role="tablist" id="tabs"></nav>
+<section id="sheet"></section>
+</main>
+<script>
+"use strict";
+const LEVELS = ["인턴", "신입", "경력 무관", "경력"];
+const CATEGORIES = ["백엔드", "프론트엔드", "풀스택", "모바일", "데이터·AI", "인프라·DevOps·SRE", "보안", "QA·테스트", "기타 개발", "비개발"];
+const TABS = [
+  { id: "main", label: "전체 공고" },
+  { id: "category", label: "직군·연차별" },
+  { id: "applied", label: "지원한 공고" },
+];
+const SORTS = [
+  { id: "posted", label: "게시일자", first: "desc", desc: "최신순", asc: "오래된순" },
+  { id: "company", label: "회사 이름", first: "asc", asc: "가→하", desc: "하→가" },
+  { id: "career", label: "연차", first: "asc", asc: "인턴→경력", desc: "경력→인턴" },
+];
+const WEEKDAYS = "일월화수목금토";
+let jobs = [], lastRun = null, statuses = [], expireDays = 21;
+let tab = location.hash.slice(1) || load("kjd-tab", "main");
+let sort = load("kjd-sort", { key: "posted", dir: "desc" });
+
+function load(key, fallback) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+}
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+}
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? u : ""; }
+function parseStamp(s) { const [d, t] = s.split(" "); const [y, m, dd] = d.split("-").map(Number); const [hh, mm] = (t || "00:00").split(":").map(Number); return new Date(y, m - 1, dd, hh, mm); }
+function shortStamp(s) { if (!s) return ""; const [d, t] = s.split(" "); return `${d.slice(5).replace("-", "/")} ${t || ""}`.trim(); }
+function longDate(s) { const d = parseStamp(s); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEKDAYS[d.getDay()]}) ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; }
+function shortUrl(u) { const t = u.replace(/^https?:\/\/(www\.)?/, ""); return t.length > 48 ? t.slice(0, 47) + "…" : t; }
+
+function careerLabel(j) {
+  if (j.career_level !== "경력") return j.career_level;
+  return j.min_years ? `경력 ${j.min_years}년+` : "경력 (연차 미기재)";
+}
+// 연차가 안 적힌 경력 공고는 몇 년을 요구하는지 알 수 없어 경력 공고 중 맨 뒤에 둔다
+function careerRank(j) { return [LEVELS.indexOf(j.career_level), j.career_level === "경력" ? (j.min_years || 99) : 0]; }
+function byPostedDesc(a, b) { return b.first_posted_at.localeCompare(a.first_posted_at); }
+function byCareer(a, b) { const x = careerRank(a), y = careerRank(b); return x[0] - y[0] || x[1] - y[1]; }
+function daysLeft(j) {
+  const expiry = parseStamp(j.first_posted_at).getTime() + expireDays * 86400000;
+  return Math.ceil((expiry - Date.now()) / 86400000);
+}
+
+const listed = () => jobs.filter(j => !j.removed_at);
+const applied = () => jobs.filter(j => j.status === "지원 완료");
+
+function sorted(list) {
+  const sign = sort.dir === "asc" ? 1 : -1;
+  const cmp = {
+    posted: (a, b) => sign * a.first_posted_at.localeCompare(b.first_posted_at),
+    company: (a, b) => sign * a.company.localeCompare(b.company, "ko") || byPostedDesc(a, b),
+    career: (a, b) => sign * byCareer(a, b) || byPostedDesc(a, b),
+  }[sort.key];
+  return [...list].sort(cmp);
+}
+
+function statusSelect(j) {
+  const idx = statuses.indexOf(j.status);
+  return `<select class="status s${idx}" data-id="${esc(j.id)}" aria-label="상태">` +
+    statuses.map(s => `<option${s === j.status ? " selected" : ""}>${esc(s)}</option>`).join("") + "</select>";
+}
+
+function row(j, extra) {
+  const lv = LEVELS.indexOf(j.career_level);
+  const label = careerLabel(j);
+  const raw = j.career && j.career !== label ? `<div class="sub">${esc(j.career)}</div>` : "";
+  const first = j.links.find(l => safeUrl(l.url));
+  const name = esc(j.posted_name || j.title || "(이름 없음)");
+  const nameHtml = first ? `<a class="name" href="${esc(first.url)}" target="_blank" rel="noopener">${name}</a>` : `<span class="name">${name}</span>`;
+  const isNew = lastRun && j.added_at === lastRun.at ? '<span class="new">NEW</span>' : "";
+  const uniqueLinks = [...new Map(j.links.filter(l => safeUrl(l.url)).map(l => [l.url, l])).values()];
+  const links = uniqueLinks
+    .map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.room)} · ${esc(l.posted_name || "")}">${esc(shortUrl(l.url))}</a>`)
+    .join(" · ");
+  const rooms = [...new Set(j.links.map(l => l.room))].map(esc).join("<br>");
+  let when = `<div>${esc(shortStamp(j.first_posted_at))}</div>`;
+  if (j.status === "삭제 예정") when += '<div class="sub warn">다음 스크랩 때 지워짐</div>';
+  else if (!j.removed_at) {
+    const left = daysLeft(j);
+    when += `<div class="sub${left <= 3 ? " warn" : ""}">${left > 0 ? `${left}일 뒤 내려감` : "다음 스크랩 때 내려감"}</div>`;
+  }
+  const cls = j.status === "지원 완료" ? "applied" : j.status === "삭제 예정" ? "deleting" : "";
+  return `<tr class="${cls}">` +
+    `<td class="nw">${statusSelect(j)}</td>` +
+    (extra ? extra(j) : "") +
+    `<td class="nw"><span class="lv lv${lv}">${esc(label)}</span>${raw}</td>` +
+    `<td class="co">${esc(j.company)}</td>` +
+    `<td>${nameHtml}${isNew}${links ? `<div class="links">${links}</div>` : ""}</td>` +
+    `<td class="nw">${esc(j.employment)}</td>` +
+    `<td class="nw">${esc(j.deadline)}</td>` +
+    `<td class="nw">${esc(j.location)}</td>` +
+    `<td class="room">${rooms}</td>` +
+    `<td class="when">${when}</td></tr>`;
+}
+
+function table(list, extraHead, extra) {
+  if (!list.length) return '<p class="empty">해당하는 공고가 없습니다.</p>';
+  return '<div class="tw"><table><thead><tr><th>상태</th>' + (extraHead || "") +
+    "<th>연차</th><th>회사</th><th>공고 이름 (올린 그대로)</th><th>형태</th><th>마감</th><th>근무지</th><th>올라온 방</th><th>게시 일시</th></tr></thead><tbody>" +
+    list.map(j => row(j, extra)).join("") + "</tbody></table></div>";
+}
+
+function renderMain() {
+  const buttons = SORTS.map(s => {
+    const on = sort.key === s.id;
+    return `<button data-sort="${s.id}" class="${on ? "on" : ""}">${s.label}${on ? ` · ${s[sort.dir]}` : ""}</button>`;
+  }).join("");
+  return `<div class="toolbar">정렬 ${buttons}<span class="hint">연차순: 인턴 → 신입 → 경력 무관 → 경력 N년 · 같은 버튼을 다시 누르면 반대로</span></div>` +
+    table(sorted(listed()));
+}
+
+function renderCategory() {
+  const groups = {};
+  for (const j of listed()) (groups[j.category] ||= []).push(j);
+  const order = CATEGORIES.filter(c => groups[c]).concat(Object.keys(groups).filter(c => !CATEGORIES.includes(c)));
+  if (!order.length) return '<p class="empty">목록에 공고가 없습니다.</p>';
+  return '<div class="toolbar">직군별로 묶고, 묶음 안에서는 연차순(인턴 → 신입 → 경력 무관 → 경력 N년), 같은 연차는 최신순</div>' +
+    order.map(c => {
+      const list = groups[c].sort((a, b) => byCareer(a, b) || byPostedDesc(a, b));
+      const head = `<h2>${esc(c)} <span class="n">${list.length}</span></h2>`;
+      return c === "비개발"
+        ? `<details class="cat"><summary>${head}</summary>${table(list)}</details>`
+        : `<section>${head}${table(list)}</section>`;
+    }).join("");
+}
+
+function renderApplied() {
+  const list = applied().sort((a, b) => (b.applied_at || "").localeCompare(a.applied_at || ""));
+  const extraHead = "<th>지원일</th><th>전체 목록</th>";
+  const extra = j => `<td class="when">${esc(shortStamp(j.applied_at))}</td>` +
+    `<td class="nw">${j.removed_at ? `<span class="sub">내려감 (${esc(j.removed_reason || "")})</span>` : "있음"}</td>`;
+  return '<div class="toolbar">상태를 「지원 완료」로 바꾼 공고를 계속 보관합니다. 게시 3주가 지나 전체 목록에서 내려가도 여기에는 남습니다.</div>' +
+    table(list, extraHead, extra);
+}
+
+function render() {
+  const counts = { main: listed().length, category: listed().length, applied: applied().length };
+  document.getElementById("tabs").innerHTML = TABS.map(t =>
+    `<button role="tab" data-tab="${t.id}" aria-selected="${t.id === tab}">${t.label}<span class="n">${counts[t.id]}</span></button>`).join("");
+  document.getElementById("sheet").innerHTML = { main: renderMain, category: renderCategory, applied: renderApplied }[tab]();
+}
+
+function renderHeader() {
+  document.getElementById("title").textContent = lastRun ? `${longDate(lastRun.at)} 기준` : "아직 스크랩 전";
+  if (!lastRun) return;
+  const parts = [`목록 <b>${listed().length}건</b>`, `이번 스크랩에서 추가 ${lastRun.added}건`];
+  if (lastRun.merged) parts.push(`다른 방 같은 공고 병합 ${lastRun.merged}건`);
+  if (lastRun.removed) parts.push(`목록에서 내림 ${lastRun.removed}건`);
+  document.getElementById("summary").innerHTML = parts.join(" · ");
+  const rooms = lastRun.rooms.map(r => `<tr><td>${esc(r.room)}</td><td>${esc(shortStamp(r.since))} ~ ${esc(shortStamp(r.read_at || ""))}</td>` +
+    `<td>${r.new_msgs}</td><td>${r.new_jobs}</td><td>${r.ok ? "정상" : "실패 — " + esc(r.error || "")}</td></tr>`).join("");
+  const notes = lastRun.notes.length ? `<ul class="notes">${lastRun.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : "";
+  document.getElementById("runBody").innerHTML =
+    `<div class="tw"><table><thead><tr><th>방</th><th>읽은 범위</th><th>새 메시지</th><th>새 공고</th><th>상태</th></tr></thead><tbody>${rooms}</tbody></table></div>${notes}`;
+  document.getElementById("run").hidden = false;
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("button[data-tab]");
+  if (t) { tab = t.dataset.tab; save("kjd-tab", tab); history.replaceState(null, "", "#" + tab); render(); return; }
+  const s = e.target.closest("button[data-sort]");
+  if (s) {
+    const key = s.dataset.sort;
+    const first = SORTS.find(x => x.id === key).first;
+    sort = sort.key === key ? { key, dir: sort.dir === "desc" ? "asc" : "desc" } : { key, dir: first };
+    save("kjd-sort", sort); render();
+  }
+});
+
+document.addEventListener("change", async e => {
+  const sel = e.target.closest("select.status");
+  if (!sel) return;
+  const job = jobs.find(j => j.id === sel.dataset.id);
+  const before = job.status;
+  try {
+    const res = await fetch(`/api/jobs/${encodeURIComponent(job.id)}/status`, {
+      method: "POST", headers: { "Content-Type": "application/json", "X-KJD": "1" },
+      body: JSON.stringify({ status: sel.value }),
+    });
+    if (!res.ok) throw new Error(res.status);
+    Object.assign(job, await res.json());
+  } catch (err) {
+    job.status = before;
+    alert("상태를 저장하지 못했습니다. 서버가 켜져 있는지 확인하세요.");
+  }
+  render();
+});
+
+async function init() {
+  try {
+    const res = await fetch("/api/data", { cache: "no-store" });
+    const data = await res.json();
+    jobs = data.jobs; lastRun = data.last_run; statuses = data.statuses; expireDays = data.expire_days;
+    if (!TABS.some(t => t.id === tab)) tab = "main";
+    if (!SORTS.some(s => s.id === sort.key)) sort = { key: "posted", dir: "desc" };
+    renderHeader(); render();
+  } catch (err) {
+    document.getElementById("title").textContent = "불러오지 못했습니다";
+    document.getElementById("sheet").innerHTML = '<p class="error">서버에 연결할 수 없습니다. 설치 폴더에서 <code>./install.sh load</code> 를 실행하세요.</p>';
+  }
+}
+init();
+</script>
+</body>
+</html>

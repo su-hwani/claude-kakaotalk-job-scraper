@@ -1,0 +1,14 @@
+# 사람마다 다른 설정과 데이터. 채팅방 이름·스크랩한 공고·기록이 들어 있으므로 올리지 않는다
+config.json
+state/
+
+# 설치할 때 이 Mac 에서 만들어지는 것
+KakaoJobScraper.app/
+watcher
+
+# 직접 넣는 앱 아이콘
+icon.png
+
+__pycache__/
+*.pyc
+.DS_Store
