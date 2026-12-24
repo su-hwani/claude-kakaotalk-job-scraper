@@ -1,6 +1,6 @@
 #!/bin/zsh
 # 카톡 공고방을 스크랩해 누적 리포트에 더한다. 범위는 방마다 마지막 스크랩 시각부터 지금까지다.
-# watcher(로그인·잠자기에서 깸·화면 잠금 해제)와 launchd(매일 08:00)가 KakaoJobDigest.app 을 열고,
+# watcher(로그인·잠자기에서 깸·화면 잠금 해제)와 launchd(매일 08:00)가 KakaoJobScraper.app 을 열고,
 # 앱이 이 스크립트를 부른다.
 #
 # 사용법: run.sh [--force] [--open-latest] [--list-rooms]
@@ -9,7 +9,7 @@
 #   --list-rooms   카카오톡 채팅 목록을 state/chat-rooms.json 에 쓴다 (설치할 때 읽을 방을 고르는 용도)
 #
 # stdout 에는 알림에 쓸 "제목<TAB>본문" 한 줄만 쓰고, 나머지는 state/logs/ 에 남긴다.
-# 실패해도 종료 코드는 0 이다 — KakaoJobDigest.app 의 do shell script 는 0 이 아니면
+# 실패해도 종료 코드는 0 이다 — KakaoJobScraper.app 의 do shell script 는 0 이 아니면
 # stdout 을 버리므로, 실패도 알림 문구로 전달한다.
 
 set -u
@@ -19,6 +19,8 @@ LOG_DIR=$STATE/logs
 PY=/usr/bin/python3
 MIN_INTERVAL_SECONDS=600
 WAKE_SETTLE_SECONDS=180
+# claude CLI 로그인 만료가 이 날수 안으로 다가오면 완료 알림에서 미리 알린다
+LOGIN_WARN_DAYS=3
 
 mkdir -p "$LOG_DIR"
 today=$(date +%F)
@@ -104,7 +106,11 @@ case $code in
     exit 0 ;;
   77)
     log "기기 제어 권한 없음"
-    notify "카톡 채용공고: 권한 필요" "시스템 설정 > 개인정보 보호 및 보안 > 기기 제어 및 데이터 접근에서 KakaoJobDigest 를 켜 주세요"
+    notify "카톡 채용공고: 권한 필요" "시스템 설정 > 개인정보 보호 및 보안 > 기기 제어 및 데이터 접근에서 KakaoJobScraper 를 켜 주세요"
+    exit 0 ;;
+  78)
+    log "Claude 로그인 필요"
+    notify "카톡 채용공고: Claude 로그인 필요" "Claude Code 에서 /login 하면 다음 스크랩 때 밀린 공고까지 정리됩니다"
     exit 0 ;;
   *)
     log "실패 (code=$code)"
@@ -125,6 +131,9 @@ if r["removed"]:
     parts.append("내림 %d건" % r["removed"])
 if r["failed_rooms"]:
     parts.insert(0, "읽기 실패 방 %d개" % len(r["failed_rooms"]))
+days = r.get("login_days_left")
+if days is not None and days <= int(sys.argv[1]):
+    parts.insert(0, "Claude 로그인 %s 만료, /login 필요" % ("오늘" if days < 1 else "%d일 뒤" % days))
 print("카톡 채용공고 +%d건\t%s" % (r["added"], " · ".join(parts)))
-')
+' "$LOGIN_WARN_DAYS")
 print -r -- "$message" >&3

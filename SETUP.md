@@ -10,7 +10,7 @@ macOS 권한 스위치와 확인 창은 어느 쪽이든 직접 눌러야 합니
 |---|---|
 | macOS 13 이상 | 메뉴 막대  > 이 Mac 에 관하여 |
 | Mac 용 카카오톡, 로그인 상태 | 카카오톡을 열어 채팅 목록이 보이면 됩니다. 읽을 채팅방에 미리 들어가 있어야 합니다 |
-| Claude Code, 로그인 상태 | 터미널에서 `claude --version` |
+| Claude Code, 로그인 상태 | 터미널에서 `claude auth status` 를 실행해 `"loggedIn": true` 가 나오면 됩니다 |
 | 명령줄 도구 | 터미널에서 `xcode-select -p`. 경로가 안 나오면 `xcode-select --install` |
 
 ## 1. 내려받기

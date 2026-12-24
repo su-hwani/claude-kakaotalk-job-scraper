@@ -30,7 +30,7 @@ REPORT_URL = settings.report_url(settings.load())
 SCRAP_TIMEOUT_SECONDS = 15 * 60
 DONE = re.compile(r"완료: (\{.*\})")
 SKIPPED = re.compile(r"화면 잠김|이미 실행 중")
-FAILED = re.compile(r"실패 \(code|권한 없음")
+FAILED = re.compile(r"실패 \(code|권한 없음|로그인 필요")
 
 
 # 연차가 안 적힌 경력 공고는 몇 년을 요구하는지 알 수 없어 경력 공고 중 맨 뒤에 둔다

@@ -47,6 +47,7 @@ K="{{INSTALL_DIR}}/kjd.py"
 | 2 · 「이미 실행 중」 | 자동 스크랩이 도는 중 | 2~3분 뒤 `"$K" new` 로 결과 확인 |
 | 2 · 「화면 잠김」 | 화면이 잠겨 있음 | 잠금을 풀면 자동으로 돈다고 알린다 |
 | 1 · 「권한 없음」 | 앱의 기기 제어 권한이 꺼짐 | `open "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility"` 로 설정 화면을 열고 KakaoJobScraper 를 켜 달라고 한다(macOS 15 이하는 「손쉬운 사용」). 켜는 것은 사용자가 한다 |
+| 1 · 「로그인 필요」 | claude CLI 로그인의 유효 기간이 끝남 | Claude Code 에서 `/login` 하라고 안내한다. 로그인은 사용자가 한다. 밀린 공고는 다음 스크랩 때 함께 정리된다 |
 | 1 · 「실패 (code」 | 그 밖의 실패 | `{{INSTALL_DIR}}/state/logs/<오늘 날짜>.log` 를 읽고 원인을 보고 |
 | 「리포트 서버에 연결할 수 없습니다」 | 서버 꺼짐 | `"{{INSTALL_DIR}}/install.sh" load` |
 

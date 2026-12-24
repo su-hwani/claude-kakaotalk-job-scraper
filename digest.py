@@ -5,7 +5,7 @@
 같은 공고(같은 회사·같은 직무·같은 연차)는 링크가 달라도 하나로 합친다. 저장할 때 목록에서
 내릴 공고(삭제 예정, 게시 3주 경과)도 함께 정리한다. 화면은 server.py 가 그린다.
 
-종료 코드: 0 성공, 75 다음 기회에 다시(화면 잠김·카카오톡 미실행), 77 기기 제어 권한 없음, 1 실패
+종료 코드: 0 성공, 75 다음 기회에 다시(화면 잠김·카카오톡 미실행), 77 기기 제어 권한 없음, 78 claude CLI 로그인 필요, 1 실패
 """
 
 import argparse
@@ -25,6 +25,7 @@ import store
 BASE = Path(__file__).resolve().parent
 EX_TEMPFAIL = 75
 EX_NOPERM = 77
+EX_LOGIN = 78
 SEEN_RETENTION_DAYS = 30
 LAUNCHER_NAME = "카톡-채용공고-리포트.html"
 
@@ -119,6 +120,8 @@ DEDUPE_SCHEMA = {
 
 URL_RE = re.compile(r"https?://[^\s<>()\[\]{}\"']+")
 TRACKING_PARAM = re.compile(r"^(utm_|fbclid|gclid|igshid|ref$|referrer$|source$)", re.I)
+# claude CLI 의 로그인이 풀리거나 만료됐을 때 나오는 문구. 이때는 다시 시도해도 소용없고 사용자가 /login 해야 한다.
+LOGIN_ERROR = re.compile(r"/login|not logged in|logged out|oauth|authenticat|unauthori[sz]ed|invalid api key", re.I)
 LEADING_BULLET = re.compile(r"^(?:[\s\-–—•·▶▷►★☆◆◇■□※#*✅✔️👉📌🔥🔔]+|\d️?⃣)+")
 
 
@@ -177,6 +180,52 @@ def normalize_url(url):
     return urlunsplit((parts.scheme.lower(), parts.netloc.lower(), parts.path.rstrip("/") or "/", urlencode(query), ""))
 
 
+class LoginRequired(RuntimeError):
+    pass
+
+
+def parse_utc(text):
+    # Python 3.9 의 fromisoformat 은 끝의 Z 를 읽지 못한다
+    try:
+        return dt.datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except (AttributeError, ValueError):
+        return None
+
+
+def claude_login(cfg, now):
+    """claude CLI 로그인 상태를 토큰을 쓰지 않고 확인해 만료까지 남은 날수를 돌려준다(모르면 None).
+    로그인에는 유효 기간이 있어서 기간이 지나면 `claude -p` 가 모델을 부르지도 못하고 실패한다.
+    카카오톡을 다 읽은 뒤에 알면 헛수고라서 읽기 전에 확인한다."""
+    try:
+        status = json.loads(subprocess.run([cfg["claude_path"], "auth", "status"],
+                                           capture_output=True, text=True, timeout=30).stdout)
+    except (OSError, subprocess.TimeoutExpired, ValueError):
+        # auth status 가 없는 CLI 판이면 여기서 막지 않고 실제 호출 결과로 판단한다
+        return None
+    if not status.get("loggedIn"):
+        raise LoginRequired("claude CLI 에 로그인돼 있지 않음")
+    expires = parse_utc(status.get("loginExpiresAt"))
+    if expires is None:
+        return None
+    if expires <= now:
+        raise LoginRequired(f"claude CLI 로그인 유효 기간이 끝남 ({status['loginExpiresAt']})")
+    return (expires - now).days
+
+
+def claude_failure(proc, out):
+    # --output-format json 은 실패해도 stdout 에 결과 JSON 을 쓴다. 사유(result)가 긴 사용량 필드 뒤에 있어서
+    # 출력 앞부분만 잘라 보면 보이지 않으므로 필드를 골라 읽는다.
+    if isinstance(out, dict):
+        status = out.get("api_error_status")
+        reason = str(out.get("result") or out.get("errors") or out.get("subtype") or "")
+    else:
+        status, reason = None, (proc.stderr or proc.stdout).strip()
+    message = f"claude 실패 (code={proc.returncode}, api_error_status={status}): {reason[:500]}"
+    if status in (401, 403) or LOGIN_ERROR.search(reason):
+        return LoginRequired(message)
+    return RuntimeError(message)
+
+
 def ask_claude(cfg, system, schema, payload, prompt):
     if not cfg["claude_path"]:
         raise RuntimeError("claude CLI 를 찾지 못함. config.json 의 claude_path 에 `which claude` 결과를 적으세요")
@@ -193,11 +242,12 @@ def ask_claude(cfg, system, schema, payload, prompt):
     ]
     proc = subprocess.run(cmd, input=json.dumps(payload, ensure_ascii=False),
                           capture_output=True, text=True, timeout=900, cwd=BASE)
-    if proc.returncode != 0:
-        raise RuntimeError(f"claude 실패: {(proc.stderr or proc.stdout).strip()[:500]}")
-    out = json.loads(proc.stdout)
-    if out.get("is_error"):
-        raise RuntimeError(f"claude 오류: {str(out.get('result'))[:500]}")
+    try:
+        out = json.loads(proc.stdout)
+    except ValueError:
+        out = None
+    if proc.returncode != 0 or not isinstance(out, dict) or out.get("is_error"):
+        raise claude_failure(proc, out)
     return out.get("structured_output") or json.loads(out["result"]), out.get("total_cost_usd") or 0.0
 
 
@@ -474,6 +524,7 @@ def main():
 
     cfg = settings.load()
     now = dt.datetime.now()
+    login_days_left = claude_login(cfg, dt.datetime.now(dt.timezone.utc))
     snapshot = store.read()
     rooms = cfg["rooms"]
     since = {room: room_since(snapshot, room, now, args.since) for room in rooms}
@@ -483,7 +534,7 @@ def main():
     else:
         result = run_reader(min(since.values())[:10], rooms)
     if result.get("error") == "noAccessibility":
-        print("KakaoJobDigest 에 기기 제어 권한이 없음 (시스템 설정 > 개인정보 보호 및 보안 > 기기 제어 및 데이터 접근)",
+        print("KakaoJobScraper 에 기기 제어 권한이 없음 (시스템 설정 > 개인정보 보호 및 보안 > 기기 제어 및 데이터 접근)",
               file=sys.stderr)
         return EX_NOPERM
     if result.get("error") == "kakaoNotRunning":
@@ -559,9 +610,15 @@ def main():
         "failed_rooms": [r["room"] for r in result["rooms"] if not r["ok"]],
         "notes": len(notes),
         "cost": round(cost, 4),
+        "login_days_left": login_days_left,
     }, ensure_ascii=False))
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except LoginRequired as e:
+        # 저장소는 공고를 다 정리한 뒤에만 바뀌므로, 로그인하고 나면 다음 스크랩이 이번 범위부터 다시 읽는다
+        print(f"{e}\nClaude Code 에서 /login 하면 다음 스크랩 때 밀린 공고까지 정리됩니다", file=sys.stderr)
+        sys.exit(EX_LOGIN)

@@ -37,6 +37,16 @@ case ${1:-} in
     if "$PY" -c 'import sys; sys.exit(sys.version_info < (3, 9))' 2>/dev/null; then ok "파이썬 $("$PY" -V 2>&1)"; else ng "/usr/bin/python3 3.9 이상이 필요합니다 — xcode-select --install"; fi
     claude=$(setting claude_path)
     if [[ -n $claude ]]; then ok "claude: $claude"; else ng "claude CLI 를 찾지 못했습니다 — Claude Code 를 설치하고, 안 되면 config.json 의 claude_path 에 \`which claude\` 결과를 적으세요"; fi
+    if [[ -n $claude ]]; then
+      if login=$(PYTHONPATH="$BASE" "$PY" -c '
+import datetime as dt, digest, settings
+days = digest.claude_login(settings.load(), dt.datetime.now(dt.timezone.utc))
+print("만료일 확인 안 됨" if days is None else "%d일 뒤 만료" % days)' 2>/dev/null); then
+        ok "claude 로그인 — $login"
+      else
+        ng "claude 로그인이 필요합니다 — Claude Code 에서 /login 하세요"
+      fi
+    fi
     if [[ -f $BASE/config.json ]]; then
       rooms=$(PYTHONPATH="$BASE" "$PY" -c 'import settings; print(len(settings.load()["rooms"]))')
       if (( rooms > 0 )); then ok "config.json — 읽을 방 ${rooms}개"; else ng "config.json 의 rooms 가 비어 있습니다 — SETUP.md 5단계"; fi
